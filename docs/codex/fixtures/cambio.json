@@ -1,0 +1,68 @@
+[
+ {
+  "caso": "cotação mais recente da amostra",
+  "moeda": "USD",
+  "valor": "100.00",
+  "ptax_venda": 5.6779,
+  "data_cotacao": "2026-12-24",
+  "spread": "0",
+  "iof": "0.035",
+  "valor_brl": "587.66",
+  "estimativa": true
+ },
+ {
+  "caso": "cotação do dia anterior",
+  "moeda": "USD",
+  "valor": "100.00",
+  "ptax_venda": 5.6568,
+  "data_cotacao": "2026-12-23",
+  "spread": "0",
+  "iof": "0.035",
+  "valor_brl": "585.48",
+  "estimativa": true
+ },
+ {
+  "caso": "com spread do cartão",
+  "moeda": "USD",
+  "valor": "1234.56",
+  "ptax_venda": 5.6779,
+  "data_cotacao": "2026-12-24",
+  "spread": "0.04",
+  "iof": "0.035",
+  "valor_brl": "7545.25",
+  "estimativa": true
+ },
+ {
+  "caso": "euro",
+  "moeda": "EUR",
+  "valor": "100.00",
+  "ptax_venda": 6.0765,
+  "data_cotacao": "2026-12-24",
+  "spread": "0",
+  "iof": "0.035",
+  "valor_brl": "628.92",
+  "estimativa": true
+ },
+ {
+  "caso": "já está em real: sem câmbio e sem IOF",
+  "moeda": "BRL",
+  "valor": "612.35",
+  "ptax_venda": null,
+  "data_cotacao": null,
+  "spread": "0",
+  "iof": "0",
+  "valor_brl": "612.35",
+  "estimativa": false
+ },
+ {
+  "caso": "moeda sem PTAX: não converte",
+  "moeda": "ARS",
+  "valor": "100.00",
+  "ptax_venda": null,
+  "data_cotacao": null,
+  "spread": "0",
+  "iof": "0.035",
+  "valor_brl": null,
+  "estimativa": true
+ }
+]
