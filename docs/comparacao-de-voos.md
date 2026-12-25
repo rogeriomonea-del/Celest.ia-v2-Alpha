@@ -2,6 +2,8 @@
 
 **Revisão de 25 de dezembro de 2026** · Implementação sobre `codex/base`, commit `358cc7d`. Escopo restrito à busca, às fontes de tarifa e à comparação de datas. A integração dos demais módulos da v3 segue independente.
 
+Para a consulta do grupo inteiro e de hospedagens, veja [Voos e hotéis ao vivo](voos-e-hoteis.md). A referência de ida individual descrita aqui permanece separada.
+
 ## O que o viajante vê
 
 Depois da primeira busca, o painel **Comparar datas e consultar outros sites** funciona inclusive quando o serviço principal falha. Um clique em outra data refaz a consulta da Duffel e desloca ida e volta pelo mesmo número de dias. Há três opções anteriores e três posteriores. O painel mostra o menor total do grupo entre as ofertas recebidas para cada data, antes dos filtros. O destaque de menor preço exige pelo menos duas datas na mesma moeda.

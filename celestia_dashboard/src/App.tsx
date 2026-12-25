@@ -12,6 +12,7 @@ import {
   SlidersHorizontal,
 } from 'lucide-react'
 import { SearchAlternatives } from './features/comparison/SearchAlternatives'
+import { LiveTravel } from './features/liveTravel/LiveTravel'
 import { rememberFare, type CheckedFare } from './features/comparison/searchOptions'
 import { Header } from './components/Header'
 import { Footer } from './components/Footer'
@@ -398,6 +399,9 @@ export default function App() {
               )}
             </div>
           </div>
+
+          <LiveTravel query={shown} searched={!!searchedParams} sort={sortKey}
+            direct={status === 'results' && filters?.stops.length === 1 && filters.stops[0] === 0} />
 
           {searchedParams && (
             <SearchAlternatives

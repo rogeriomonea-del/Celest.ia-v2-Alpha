@@ -1,12 +1,13 @@
 # Celest.ia
 
-Busca de voos com ofertas reais. O usuário pesquisa sem login; para salvar
-buscas, entra com Google ou Apple.
+Busca de voos e hotéis. A busca principal de voos é pública. Para salvar
+buscas ou fazer consultas adicionais pelo Firecrawl, entre com Google ou Apple.
 
 - **Busca de voos real** via [Duffel](https://duffel.com) (aeroportos, ofertas e preços).
 - **Login Google/Apple** via Supabase Auth.
 - **Buscas salvas** em Postgres (Supabase) com RLS por usuário.
 - **Módulo de milhas**: equivalente em milhas pelo milheiro do programa, award real via seats.aero (Smiles, TudoAzul, ConnectMiles e internacionais), custo efetivo e milheiro de equilíbrio.
+- [Voos e hotéis ao vivo](docs/voos-e-hoteis.md) com itinerários, diárias, disponibilidade e estimativa da viagem.
 - [Comparação de datas e fontes externas](docs/comparacao-de-voos.md) com referências opcionais do motor.
 - Fora da v1: reserva/pagamento.
 

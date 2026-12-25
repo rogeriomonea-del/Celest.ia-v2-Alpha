@@ -1,4 +1,4 @@
-"""Referências de ida de um adulto. Um processo, cota persistente, resultados efêmeros."""
+"""Referências, voos e hospedagens. Um processo, cota persistente, resultados efêmeros."""
 
 from __future__ import annotations
 
@@ -19,12 +19,14 @@ from zoneinfo import ZoneInfo
 from fastapi import FastAPI, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from . import live_travel
 from .config import Settings
 from .models import Cabin, Route, Source
 from .providers import alexandria_flights, firecrawl, skyscanner
 from .providers.firecrawl_guard import Blocked, check_pause, search_usage, source_guard
 
 _PATH = "/api/jobs/references"
+_LIVE = "/api/jobs/live"
 _MAX_ACTIVE, _MAX_JOBS, _TTL, _TIMEOUT = 4, 256, 600, 90
 _SITES = {
     "copa": ("CM", "copaair.com"), "latam": ("LA", "latamairlines.com"),
@@ -53,6 +55,7 @@ class ReferenceRequest(BaseModel):
 @dataclass
 class _Job:
     owner: str
+    live: live_travel.LiveRequest | None = None
     status: str = "queued"
     rows: list[dict] = field(default_factory=list)
     blocked: list[str] = field(default_factory=list)
@@ -184,6 +187,22 @@ async def _run(job: _Job, settings: Settings, body: ReferenceRequest, sources: l
         job.expires = monotonic() + _TTL
 
 
+async def _run_live(job: _Job, settings: Settings):
+    job.status = "running"
+    try:
+        with search_usage():
+            job.rows = await asyncio.wait_for(live_travel.search(settings, job.live), timeout=110)
+        job.status = "done"
+    except asyncio.CancelledError:
+        job.status = "cancelled"
+        raise
+    except Exception:
+        # Erros HTTP e dados privados do fornecedor nunca chegam ao cliente.
+        job.status = "failed"
+    finally:
+        job.expires = monotonic() + _TTL
+
+
 def install_reference_jobs(app: FastAPI) -> None:
     """A autenticação Bearer é feita pelo middleware do motor antes destas rotas."""
     jobs: dict[str, _Job] = {}
@@ -200,15 +219,12 @@ def install_reference_jobs(app: FastAPI) -> None:
     def lookup(request: Request, key: str) -> _Job:
         user = owner(request)
         job = jobs.get(key)
-        if not job or job.owner != user:
+        if (not job or job.owner != user
+                or (job.live is not None) != request.url.path.startswith(_LIVE + "/")):
             raise HTTPException(404, "Tarefa não encontrada")
         return job
 
-    @app.post(_PATH, status_code=202)
-    async def create(request: Request, body: ReferenceRequest):
-        user = owner(request)
-        settings = app.state.settings
-        sources, blocked = _sources(settings, body.cabin)
+    def reserve(user: str, settings: Settings, job: _Job) -> str:
         # Sem await entre verificar, reservar e registrar no loop do processo único.
         active = [j for j in jobs.values() if j.status in ("queued", "running")]
         if len(jobs) >= _MAX_JOBS or len(active) >= _MAX_ACTIVE or any(
@@ -217,9 +233,36 @@ def install_reference_jobs(app: FastAPI) -> None:
             raise HTTPException(429, "Aguarde a busca em curso", headers={"Retry-After": "5"})
         _reserve(settings, user)
         key = secrets.token_urlsafe(24)
-        job = jobs[key] = _Job(user, blocked=blocked)
+        jobs[key] = job
+        return key
+
+    @app.post(_PATH, status_code=202)
+    async def create(request: Request, body: ReferenceRequest):
+        user = owner(request)
+        settings = app.state.settings
+        sources, blocked = _sources(settings, body.cabin)
+        job = _Job(user, blocked=blocked)
+        key = reserve(user, settings, job)
         job.task = asyncio.create_task(_run(job, settings, body, sources))
         return {"jobId": key, "status": job.status}
+
+    @app.post(_LIVE, status_code=202)
+    async def create_live(request: Request, body: live_travel.LiveRequest):
+        user = owner(request)
+        settings = app.state.settings
+        live_travel.require_live(settings, body)
+        job = _Job(user, live=body)
+        key = reserve(user, settings, job)
+        job.task = asyncio.create_task(_run_live(job, settings))
+        return {"jobId": key, "status": job.status}
+
+    @app.get(_LIVE + "/{job_id}")
+    async def live_status(request: Request, job_id: str, response: Response):
+        job = lookup(request, job_id)
+        response.headers["Cache-Control"] = "private, no-store"
+        return {"jobId": job_id, "status": job.status, "request": job.live.model_dump(mode="json"),
+                "flights": job.rows if job.live.kind == "flights" else [],
+                "hotels": job.rows if job.live.kind == "hotels" else []}
 
     @app.get(_PATH + "/{job_id}")
     async def status(request: Request, job_id: str, response: Response):
@@ -227,6 +270,7 @@ def install_reference_jobs(app: FastAPI) -> None:
         response.headers["Cache-Control"] = "private, no-store"
         return {"jobId": job_id, "status": job.status, "rows": job.rows, "blocked": job.blocked}
 
+    @app.delete(_LIVE + "/{job_id}", status_code=204)
     @app.delete(_PATH + "/{job_id}", status_code=204)
     async def cancel(request: Request, job_id: str):
         job = lookup(request, job_id)
