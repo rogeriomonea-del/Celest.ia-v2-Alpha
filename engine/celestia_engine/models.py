@@ -96,7 +96,7 @@ class FlightOffer:
     depart: date
     cabin: Cabin
     price_cash_brl: float | None = None
-    taxes_brl: float = 0.0
+    taxes_brl: float | None = None
     price_miles: int | None = None
     miles_program: str | None = None
     upgrade_miles: int | None = None

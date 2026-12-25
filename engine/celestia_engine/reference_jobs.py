@@ -1,0 +1,238 @@
+"""Referências de ida de um adulto. Um processo, cota persistente, resultados efêmeros."""
+
+from __future__ import annotations
+
+import asyncio
+import math
+import os
+import re
+import secrets
+import sqlite3
+from contextlib import closing
+from dataclasses import dataclass, field
+from datetime import date, datetime, timezone
+from pathlib import Path
+from time import monotonic
+from urllib.parse import urlsplit
+from zoneinfo import ZoneInfo
+
+from fastapi import FastAPI, HTTPException, Request, Response
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from .config import Settings
+from .models import Cabin, Route, Source
+from .providers import alexandria_flights, firecrawl, skyscanner
+from .providers.firecrawl_guard import Blocked, check_pause, search_usage, source_guard
+
+_PATH = "/api/jobs/references"
+_MAX_ACTIVE, _MAX_JOBS, _TTL, _TIMEOUT = 4, 256, 600, 90
+_SITES = {
+    "copa": ("CM", "copaair.com"), "latam": ("LA", "latamairlines.com"),
+    "gol": ("G3", "voegol.com.br"), "azul": ("AD", "voeazul.com.br"),
+}
+
+
+def _today() -> date:
+    return datetime.now(ZoneInfo("America/Sao_Paulo")).date()
+
+
+class ReferenceRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    origin: str = Field(pattern="^[A-Z]{3}$")
+    destination: str = Field(pattern="^[A-Z]{3}$")
+    depart: str = Field(pattern="^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+    cabin: Cabin
+
+    @model_validator(mode="after")
+    def valid_trip(self):
+        if self.origin == self.destination or date.fromisoformat(self.depart) < _today():
+            raise ValueError("Rota ou data inválida")
+        return self
+
+
+@dataclass
+class _Job:
+    owner: str
+    status: str = "queued"
+    rows: list[dict] = field(default_factory=list)
+    blocked: list[str] = field(default_factory=list)
+    task: asyncio.Task | None = None
+    expires: float = math.inf
+
+
+def _reserve(settings: Settings, owner: str) -> None:
+    day = _today().isoformat()
+    try:
+        limit = int(os.getenv("ENGINE_DAILY_QUOTA", "6"))
+        path = Path(settings.history_dir) / "references.sqlite3"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with closing(sqlite3.connect(path, timeout=0.1)) as db, db:
+            db.execute("CREATE TABLE IF NOT EXISTS quota (day TEXT, owner TEXT, used INTEGER, "
+                       "PRIMARY KEY (day, owner))")
+            db.execute("DELETE FROM quota WHERE day < ?", (day,))
+            if limit <= 0 or not db.execute(
+                "INSERT INTO quota VALUES (?, ?, 1) ON CONFLICT(day, owner) "
+                "DO UPDATE SET used = used + 1 WHERE used < ?", (day, owner, limit)
+            ).rowcount:
+                raise HTTPException(429, "Cota diária atingida")
+    except (OSError, sqlite3.Error, ValueError, OverflowError):
+        raise HTTPException(503, "Cota indisponível") from None
+
+
+def _sources(settings: Settings, cabin: Cabin) -> tuple[list[str], list[str]]:
+    enabled = {s.strip().lower() for s in os.getenv("ENGINE_SOURCES", "").split(",")}
+    available, blocked = [], []
+    if "skyscanner" in enabled and settings.skyscanner_api_key.strip() and cabin == Cabin.ECONOMY:
+        available.append("skyscanner")
+    if (settings.firecrawl_api_key.strip() and settings.firecrawl_credits_per_day > 0
+            and settings.firecrawl_credits_per_search > 0
+            and "firecrawl_scrape" in {s.strip() for s in settings.scrape_strategies.split(",")}):
+        for site in ("google_flights", *_SITES):
+            if site in enabled:
+                try:
+                    check_pause(site)
+                    available.append(site)
+                except Blocked:
+                    blocked.append(site)
+    if settings.mock_mode or not available:
+        raise HTTPException(503, "Nenhuma fonte disponível para esta busca")
+    return available, blocked
+
+
+def _public_url(site: str, value: object) -> str | None:
+    if not isinstance(value, str) or len(value) > 2048:
+        return None
+    try:
+        url = urlsplit(value)
+        domain = _SITES[site][1]
+        if (url.scheme == "https" and url.username is None and url.port in (None, 443)
+                and (url.hostname == domain or (url.hostname or "").endswith("." + domain))):
+            return value
+    except ValueError:
+        pass
+    return None
+
+
+async def _fetch(settings: Settings, body: ReferenceRequest, site: str) -> dict | None:
+    day = date.fromisoformat(body.depart)
+    if site == "google_flights":
+        return await alexandria_flights.reference(settings, body.origin, body.destination, day, body.cabin)
+    sky = site == "skyscanner"
+    route = Route(body.origin, body.destination, "*" if sky else _SITES[site][0])
+    if sky:
+        offers = await skyscanner.quote(settings, route, day, body.cabin)
+    else:
+        with source_guard(site):
+            offers = await firecrawl.scrape(
+                settings, site=site, route=route, depart=day, cabin=body.cabin
+            )
+    best = None
+    for offer in offers:
+        pair = offer.route if sky else offer
+        price = offer.price_brl if sky else offer.price_cash_brl
+        if (offer.source != Source(site) or offer.cabin != body.cabin or offer.depart != day
+                or (pair.origin, pair.destination) != (body.origin, body.destination)
+                or type(price) not in (int, float) or not math.isfinite(price) or price <= 0
+                or (best and price >= best["priceBrl"])):
+            continue
+        if sky:
+            fetched = offer.fetched_at
+            if fetched.tzinfo is None:
+                fetched = fetched.replace(tzinfo=timezone.utc)
+            url = "https://www.skyscanner.com.br/"
+        else:
+            if offer.raw.get("currency") != "BRL":
+                continue
+            try:
+                fetched = datetime.fromisoformat(offer.raw["fetched_at"].replace("Z", "+00:00"))
+            except (KeyError, ValueError, AttributeError, TypeError):
+                continue
+            if fetched.tzinfo is None:
+                continue
+            url = _public_url(site, offer.raw.get("source_url"))
+        best = {**body.model_dump(mode="json"), "source": site, "priceBrl": price,
+                "fetchedAt": fetched.isoformat(), "sourceUrl": url}
+    return best
+
+
+async def _run(job: _Job, settings: Settings, body: ReferenceRequest, sources: list[str]):
+    async def collect(site):
+        try:
+            row = await _fetch(settings, body, site)
+            if row:
+                job.rows.append(row)
+            return True
+        except Blocked:
+            job.blocked.append(site)
+            return True
+        except Exception:
+            return False  # Uma fonte não pode expor a resposta bruta nem derrubar as outras.
+
+    job.status = "running"
+    try:
+        with search_usage():
+            results = await asyncio.wait_for(
+                asyncio.gather(*(collect(site) for site in sources)), timeout=_TIMEOUT
+            )
+        job.status = "done" if any(results) else "failed"
+    except asyncio.CancelledError:
+        job.status = "cancelled"
+        raise
+    except asyncio.TimeoutError:
+        job.status = "done" if job.rows else "failed"
+    finally:
+        job.expires = monotonic() + _TTL
+
+
+def install_reference_jobs(app: FastAPI) -> None:
+    """A autenticação Bearer é feita pelo middleware do motor antes destas rotas."""
+    jobs: dict[str, _Job] = {}
+
+    def owner(request: Request) -> str:
+        ids = request.headers.getlist("X-Celestia-User")
+        if len(ids) != 1 or not re.fullmatch("[0-9a-fA-F]{64}", ids[0]):
+            raise HTTPException(400, "Identidade inválida")
+        now = monotonic()
+        for key in [key for key, job in jobs.items() if job.expires <= now]:
+            del jobs[key]
+        return ids[0].lower()
+
+    def lookup(request: Request, key: str) -> _Job:
+        user = owner(request)
+        job = jobs.get(key)
+        if not job or job.owner != user:
+            raise HTTPException(404, "Tarefa não encontrada")
+        return job
+
+    @app.post(_PATH, status_code=202)
+    async def create(request: Request, body: ReferenceRequest):
+        user = owner(request)
+        settings = app.state.settings
+        sources, blocked = _sources(settings, body.cabin)
+        # Sem await entre verificar, reservar e registrar no loop do processo único.
+        active = [j for j in jobs.values() if j.status in ("queued", "running")]
+        if len(jobs) >= _MAX_JOBS or len(active) >= _MAX_ACTIVE or any(
+            j.owner == user for j in active
+        ):
+            raise HTTPException(429, "Aguarde a busca em curso", headers={"Retry-After": "5"})
+        _reserve(settings, user)
+        key = secrets.token_urlsafe(24)
+        job = jobs[key] = _Job(user, blocked=blocked)
+        job.task = asyncio.create_task(_run(job, settings, body, sources))
+        return {"jobId": key, "status": job.status}
+
+    @app.get(_PATH + "/{job_id}")
+    async def status(request: Request, job_id: str, response: Response):
+        job = lookup(request, job_id)
+        response.headers["Cache-Control"] = "private, no-store"
+        return {"jobId": job_id, "status": job.status, "rows": job.rows, "blocked": job.blocked}
+
+    @app.delete(_PATH + "/{job_id}", status_code=204)
+    async def cancel(request: Request, job_id: str):
+        job = lookup(request, job_id)
+        if job.task and not job.task.done():
+            job.task.cancel()
+            await asyncio.gather(job.task, return_exceptions=True)
+            job.status = "cancelled"
+            job.expires = monotonic() + _TTL
+        return Response(status_code=204)

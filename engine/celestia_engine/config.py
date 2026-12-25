@@ -98,9 +98,11 @@ class Settings:
 
     # --- Managed scraping (Firecrawl) ---
     firecrawl_api_key: str = ""    # FIRECRAWL_API_KEY — scraping gerenciado
-    firecrawl_api_url: str = "https://api.firecrawl.dev/v1/scrape"
+    firecrawl_api_url: str = "https://api.firecrawl.dev/v2/scrape"
     firecrawl_api_base: str = "https://api.firecrawl.dev"  # base do modo Interact (v2)
-    firecrawl_interact_enabled: bool = True  # tenta o fluxo Interact (sessão viva)
+    firecrawl_interact_enabled: bool = False  # sessão tarifada por tempo, opt-in
+    firecrawl_credits_per_search: int = 20
+    firecrawl_credits_per_day: int = 100
     # Páginas iniciais onde o Interact preenche o formulário de busca:
     copa_interact_url: str = "https://www.copaair.com/pt-br/"
     latam_interact_url: str = "https://www.latamairlines.com/br/pt"
@@ -111,7 +113,7 @@ class Settings:
     usd_brl_rate: float = 5.40     # conversão quando o site cota em USD (USD_BRL_RATE)
     # Estratégias de scraping habilitadas e ordem-base; o desempenho real
     # (data/strategy_performance.csv) reordena isto a cada busca.
-    scrape_strategies: str = "firecrawl_interact,firecrawl_scrape,playwright_local"
+    scrape_strategies: str = "firecrawl_scrape,firecrawl_interact"
     strategy_csv: str = "data/strategy_performance.csv"
 
     # --- RapidAPI hosts (todas usam a mesma RAPIDAPI_KEY) ---
@@ -213,7 +215,10 @@ def load_settings() -> Settings:
         skyscanner_api_key=_env("SKYSCANNER_API_KEY"),
         rapidapi_key=_env("RAPIDAPI_KEY"),
         firecrawl_api_key=_env("FIRECRAWL_API_KEY"),
-        firecrawl_api_url=_env("FIRECRAWL_API_URL", Settings.firecrawl_api_url),
+        firecrawl_api_url=_env(
+            "FIRECRAWL_API_URL",
+            _env("FIRECRAWL_API_BASE", Settings.firecrawl_api_base).rstrip("/") + "/v2/scrape",
+        ).replace("/v1/scrape", "/v2/scrape"),
         rapidapi_sky_host=_env("RAPIDAPI_SKY_HOST", Settings.rapidapi_sky_host),
         rapidapi_sky_endpoint=_env("RAPIDAPI_SKY_ENDPOINT", Settings.rapidapi_sky_endpoint),
         gf2_host=_env("GF2_HOST", Settings.gf2_host),
@@ -227,7 +232,9 @@ def load_settings() -> Settings:
         mesh_csv=_rooted(_env("MESH_CSV", Settings.mesh_csv)),
         strategy_csv=_rooted(_env("STRATEGY_CSV", Settings.strategy_csv)),
         firecrawl_api_base=_env("FIRECRAWL_API_BASE", Settings.firecrawl_api_base),
-        firecrawl_interact_enabled=_env("FIRECRAWL_INTERACT", "1") not in {"0", "false", "no"},
+        firecrawl_interact_enabled=_env("FIRECRAWL_INTERACT", "0").lower() in {"1", "true", "yes"},
+        firecrawl_credits_per_search=_env_int("FIRECRAWL_CREDITS_PER_SEARCH", Settings.firecrawl_credits_per_search),
+        firecrawl_credits_per_day=_env_int("FIRECRAWL_CREDITS_PER_DAY", Settings.firecrawl_credits_per_day),
         copa_interact_url=_env("COPA_INTERACT_URL", Settings.copa_interact_url),
         latam_interact_url=_env("LATAM_INTERACT_URL", Settings.latam_interact_url),
         gol_interact_url=_env("GOL_INTERACT_URL", Settings.gol_interact_url),

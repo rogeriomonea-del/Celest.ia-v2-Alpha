@@ -130,6 +130,9 @@ export interface OfferResponse {
 }
 
 export type ApiErrorCode =
+  | 'login_required'
+  | 'quota_exceeded'
+  | 'engine_unavailable'
   | 'invalid_request'
   | 'provider_not_configured'
   | 'provider_error'

@@ -70,7 +70,7 @@
           <p class="text-sm font-semibold uppercase tracking-wide text-indigo-600">celest.ia</p>
           <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Política de Privacidade</h1>
           <p class="mt-3 text-sm text-slate-500">
-            Última atualização: <time datetime="2026-11-06">6 de novembro de 2026</time>
+            Última atualização: <time datetime="2026-12-25">25 de dezembro de 2026</time>
           </p>
           <p class="mt-6 text-base leading-7 text-slate-700">
             O celest.ia é um buscador de voos: você informa origem, destino, datas, passageiros e cabine, e
@@ -158,8 +158,16 @@
               aéreas e devolve as ofertas. <strong>Nenhum dado pessoal vai para a Duffel</strong>: não enviamos nome, e-mail,
               documentos nem identificadores da sua conta. Para crianças e bebês enviamos apenas idades representativas,
               não as idades reais. Ao abrir os detalhes de uma oferta, consultamos a Duffel pelo identificador da própria
-              oferta. Nós <strong>não gravamos</strong> suas buscas de voos em banco de dados; elas existem apenas durante o
-              processamento da sua solicitação.
+              oferta. O comparador de datas mantém na memória da aba os totais de até 21 consultas recentes.
+              Recarregar a página ou trocar de conta limpa a lista.
+            </p>
+            <p class="mt-2 leading-7">
+              Quando disponível, a consulta adicional de referências exige login e uma ação sua. O servidor verifica a
+              sessão no Supabase e envia ao motor um código derivado do identificador da conta para controlar o acesso
+              e a cota diária. Apenas a rota, a data de ida e a cabine de um adulto são usadas na consulta aos fornecedores.
+              A página de destino recebe os parâmetros da viagem quando você abre uma busca preenchida no Skyscanner.
+              O link da eDreams abre a página de busca sem preencher dados. O botão de cópia grava somente o resumo
+              da viagem na área de transferência do seu dispositivo.
             </p>
             <p class="mt-2 leading-7">
               No campo de aeroporto, o texto que você digita (de 2 a 64 caracteres) é enviado à Duffel para sugerir
@@ -223,6 +231,7 @@
               <li><strong>Google</strong> e <strong>Apple</strong> (provedores de login): o login acontece nos sites deles, sob as políticas de privacidade deles; eles sabem que você entrou no celest.ia. O Google também recebe requisições de fonte (Google Fonts) e, quando aplicável, serve a sua foto de perfil.</li>
               <li><strong>Duffel</strong> (ofertas de voos e sugestões de aeroportos): parâmetros de busca e texto digitado no campo de aeroporto, sem dados pessoais.</li>
               <li><strong>seats.aero</strong> (disponibilidade de passagens por milhas): rota, datas, cabine e programa, sem dados pessoais.</li>
+              <li><strong>Skyscanner</strong>, <strong>Firecrawl</strong> e suas fontes, como Google Flights e sites de companhias aéreas, podem receber os parâmetros da consulta adicional. Sites externos, incluindo a <strong>eDreams</strong>, aplicam suas próprias políticas quando você os visita.</li>
               <li><strong>Vercel</strong> (hospedagem do site e das funções de servidor): dados técnicos de conexão.</li>
             </ul>
             <p class="mt-3 leading-7">
@@ -263,7 +272,7 @@
             <ul class="mt-3 list-disc space-y-2 pl-5">
               <li><strong>Perfil de login:</strong> enquanto a sua conta existir.</li>
               <li><strong>Buscas salvas:</strong> até você excluí-las ou até a exclusão da conta.</li>
-              <li><strong>Buscas de voos e consultas de milhas:</strong> não são armazenadas por nós.</li>
+              <li>Os resultados de referências adicionais ficam acessíveis por 10 minutos após a conclusão. O motor remove as tarefas vencidas na próxima consulta. A cota vinculada ao código da conta é limpa na próxima reserva de cota de um dia posterior, no horário de São Paulo.</li>
               <li><strong>Dados no navegador:</strong> até você sair da conta, fechar a aba (no caso do <code class="rounded bg-slate-100 px-1 text-sm">sessionStorage</code>) ou limpar os dados do site.</li>
               <li><strong>Registros técnicos de hospedagem:</strong> pelo prazo definido pelo provedor de hospedagem.</li>
             </ul>

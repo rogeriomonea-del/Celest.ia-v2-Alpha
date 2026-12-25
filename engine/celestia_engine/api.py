@@ -3,6 +3,7 @@
 Expõe o ``Orchestrator`` (busca real: pré-filtro, scraping, milhas) como uma
 API web que o front-end (``celestia_dashboard``) consome:
 
+    POST /api/jobs/references — referências de um adulto na ida, sob cota
     POST /api/search    — busca completa; devolve voos + estratégias de compra
     GET  /api/scripts   — playbooks do Firecrawl Interact registrados
     GET  /api/status    — integrações ativas nesta instalação
@@ -13,25 +14,30 @@ Como rodar (na raiz do projeto, com o ``.env`` preenchido):
     python -m celestia_engine serve            # http://127.0.0.1:8000
     CELESTIA_MOCK=1 python -m celestia_engine serve   # demo offline
 
-O front em dev (``npm run dev``) já tem proxy de ``/api`` para a porta 8000.
+Em modo real, as rotas, exceto a saúde, exigem Bearer ENGINE_API_KEY.
+O site usa sua função de servidor /api/engine/references como intermediária.
 """
 
 from __future__ import annotations
 
-import hashlib
+import hmac
+import os
 import re
-from datetime import date
+from datetime import date, timezone
 
-from fastapi import FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 
 from .agents.orchestrator import Orchestrator
 from .airlines import airline_name, booking_url_for, google_flights_url
 from .storage import load_discovered
 from .config import Settings, load_settings
+from .reference_jobs import install_reference_jobs
 from .models import (
     Cabin,
+    FareQuote,
+    Source,
     FlightOffer,
     Flexibility,
     PurchaseOption,
@@ -142,66 +148,36 @@ def _parse_clock(value) -> tuple[int, int] | None:
 
 
 def _schedule_of(offer: FlightOffer) -> dict:
-    """Horários reais quando o scraper os capturou (normalizados para 24h);
-    senão, estimativa determinística marcada como ``estimated``."""
+    """Horários locais. Sem datas e fusos, só a duração da fonte é confiável."""
     raw = offer.raw or {}
     dep = _parse_clock(raw.get("departure_time"))
     arr = _parse_clock(raw.get("arrival_time"))
-    duration = int(raw.get("duration_min") or 0)
-    day_offset = raw.get("arrival_day_offset")
-    estimated = False
-
-    seed = int(hashlib.sha256(offer.itinerary_key().encode()).hexdigest()[:6], 16)
-    dep_real = dep is not None
-    if dep is None:
-        dep = (5 + seed % 17, (seed % 4) * 15)
-        estimated = True
-    dep_min = dep[0] * 60 + dep[1]
-
-    if duration <= 0 and dep_real and arr is not None:
-        # partida e chegada reais permitem calcular a duração de verdade
-        arr_min = arr[0] * 60 + arr[1]
-        offset = int(day_offset or 0)
-        if offset <= 0 and arr_min <= dep_min:
-            offset = 1  # overnight sem offset declarado
-        duration = arr_min - dep_min + offset * 1440
-        day_offset = offset
-    if duration <= 0:
-        duration = 150 + seed % 480  # 2h30–10h30
-        if raw.get("route_via"):
-            duration += 95  # conexão planejada soma a parada
-        estimated = True
-
-    total = dep_min + duration
-    if arr is None:
-        arr = ((total // 60) % 24, total % 60)
-        day_offset = total // 1440
-    elif day_offset is None:
-        # chegada real sem offset declarado: deriva da duração exibida no
-        # próprio card — voo noturno não pode chegar "no mesmo dia"
-        day_offset = total // 1440
+    duration = raw.get("duration_min")
+    offset = raw.get("arrival_day_offset")
     return {
-        "departureTime": f"{dep[0]:02d}:{dep[1]:02d}",
-        "arrivalTime": f"{arr[0]:02d}:{arr[1]:02d}",
-        "arrivalDayOffset": int(day_offset or 0),
-        "durationMin": duration,
-        "scheduleEstimated": estimated,
+        "departureTime": "%02d:%02d" % dep if dep else None,
+        "arrivalTime": "%02d:%02d" % arr if arr else None,
+        "arrivalDayOffset": offset if type(offset) is int else None,
+        "durationMin": _minutes(duration),
+        "scheduleEstimated": False,
     }
 
 
+def _minutes(value) -> int | None:
+    if type(value) is int:
+        return value if value > 0 else None
+    if isinstance(value, str) and re.fullmatch(r"[0-9]{1,5}", value):
+        return int(value) or None
+    return None
+
+
 def _stops_of(offer: FlightOffer) -> list[dict]:
-    raw = offer.raw or {}
-    layovers = raw.get("layovers")
-    if isinstance(layovers, list) and layovers:
-        return [
-            {"airport": str(l.get("airport") or "???"), "layoverMin": int(l.get("minutes") or 90)}
-            for l in layovers
-            if isinstance(l, dict)
-        ]
-    via = str(raw.get("route_via") or "").strip()
-    if via:
-        return [{"airport": via, "layoverMin": 95}]
-    return []
+    # Uma conexão planejada pelo motor não comprova a escala de uma oferta.
+    legs = (offer.raw or {}).get("layovers")
+    return [
+        {"airport": leg.get("airport"), "layoverMin": _minutes(leg.get("minutes"))}
+        for leg in legs if isinstance(leg, dict)
+    ] if isinstance(legs, list) else []
 
 
 def _booking_url(offer: FlightOffer, settings: Settings) -> str:
@@ -262,8 +238,12 @@ def _flight_json(offer: FlightOffer, settings: Settings, milheiro: float) -> dic
         "milesProgram": offer.miles_program,
         "seatsLeft": offer.seats_left,
         "source": offer.source.value,
+        "sourceUrl": raw.get("source_url"),
+        "fetchedAt": raw.get("fetched_at"),
         "strategy": raw.get("strategy"),
         "fareBrand": raw.get("fare_brand"),
+        "baggageInfo": raw.get("baggage"),
+        "stopCount": raw.get("stops"),
         "aircraft": raw.get("aircraft"),
         "stops": _stops_of(offer),
         **_schedule_of(offer),
@@ -288,73 +268,28 @@ def _option_json(option: PurchaseOption) -> dict:
     }
 
 
-def _indicative_flight_json(quote, settings: Settings, milheiro: float) -> dict:
-    """Cotação do pré-filtro (metasearch) apresentada como card indicativo.
-
-    Usada quando o scraping não devolveu ofertas (rota fora da malha Copa/LATAM,
-    anti-bot, etc.): o usuário ainda vê os preços reais do Google Flights/
-    Skyscanner em vez de uma página vazia. Sem número de voo — é uma tarifa
-    de referência, não um itinerário reservável.
-    """
+def _quote_json(quote: FareQuote) -> dict:
+    """O pré-filtro consulta um trecho por adulto, inclusive em viagens de volta."""
+    fetched = quote.fetched_at
+    if fetched.tzinfo is None:  # provedores antigos usam datetime.utcnow()
+        fetched = fetched.replace(tzinfo=timezone.utc)
     route = quote.route
-    seed = int(
-        hashlib.sha256(f"{route.slug()}:{quote.depart.isoformat()}".encode()).hexdigest()[:6], 16
-    )
-    departure = f"{5 + seed % 17:02d}:{(seed % 4) * 15:02d}"
-    duration = 150 + seed % 480 + (95 if route.via else 0)
-    dep_h, dep_m = int(departure[:2]), int(departure[3:])
-    total = dep_h * 60 + dep_m + duration
     return {
-        "id": f"quote:{route.slug()}:{quote.depart.isoformat()}:{quote.cabin.value}",
-        "carrier": route.carrier,
-        # rota de companhia conhecida mostra o nome dela; par metasearch ("*")
-        # mostra a fonte da cotação
-        "airlineLabel": (
-            airline_name(route.carrier) if route.carrier != "*" else quote.source.value
-        ),
-        "flightNumbers": [],
+        "route": route.key() if quote.source == Source.SKYSCANNER else route.slug(),
         "origin": route.origin,
         "destination": route.destination,
         "depart": quote.depart.isoformat(),
-        "cabin": quote.cabin.value,
         "priceBrl": quote.price_brl,
-        "taxesBrl": 0.0,
-        "priceMiles": None,
-        "milesProgram": None,
-        "seatsLeft": None,
         "source": quote.source.value,
-        "strategy": None,
-        "fareBrand": None,
-        "aircraft": None,
-        "stops": [{"airport": route.via, "layoverMin": 95}] if route.via else [],
-        "departureTime": departure,
-        "arrivalTime": f"{(total // 60) % 24:02d}:{total % 60:02d}",
-        "arrivalDayOffset": total // (24 * 60),
-        "durationMin": duration,
-        "scheduleEstimated": True,
+        "cabin": quote.cabin.value,
+        "priceScope": "one_way_one_adult",
         "indicative": True,
-        "milesEquivalent": _miles_equivalent(quote.price_brl, milheiro),
-        "bookingUrl": booking_url_for(
-            settings,
-            carrier=route.carrier,
-            origin=route.origin,
-            destination=route.destination,
-            depart=quote.depart,
-            cabin=quote.cabin.value,
-        ),
+        "fetchedAt": fetched.isoformat(),
     }
 
 
 def _report_json(report: SearchReport, settings: Settings) -> dict:
-    """Escada de resultados — o usuário NUNCA sai de mãos vazias:
-
-    1. ofertas raspadas (reserváveis, dados ricos);
-    2. senão, cotações do pré-filtro como tarifas indicativas;
-    3. senão (nenhuma fonte respondeu com preço), ``lastResort``: o link da
-       busca já montada no Google Flights para o mesmo par/data. O sistema
-       não julga se um voo "vale a pena" — sempre entrega o mais barato que
-       alguma fonte devolveu, e no pior caso entrega o caminho para ver.
-    """
+    """Sem itinerário, mantenha o preço somente em quotes e ofereça outra busca."""
     stats = report.stats
     request = report.request
     milheiro = settings.milheiro_for(request.program)
@@ -363,35 +298,20 @@ def _report_json(report: SearchReport, settings: Settings) -> dict:
     def _has_cash(cards: list[dict]) -> bool:
         return any((card.get("priceBrl") or 0) > 0 for card in cards)
 
-    # a escada olha "existe voo com preço em dinheiro EXIBÍVEL", não só a
-    # presença de ofertas: um resultado 100% só-milhas não pode zerar a tela
-    if not _has_cash(flights) and report.quotes:
-        flights = flights + [
-            _indicative_flight_json(quote, settings, milheiro)
-            for quote in report.quotes[:12]
-        ]
     last_resort = None
     if not _has_cash(flights):
         last_resort = {
             "bookingUrl": google_flights_url(
                 request.origin, request.destination, request.depart
             ),
-            "reason": "nenhuma fonte respondeu com preço para esta busca",
+            "reason": "nenhuma oferta em dinheiro com itinerário para esta busca",
         }
     return {
         "mode": "mock" if settings.mock_mode else "real",
         "flights": flights,
         "lastResort": last_resort,
         "options": [_option_json(option) for option in report.options],
-        "quotes": [
-            {
-                "route": quote.route.slug(),
-                "depart": quote.depart.isoformat(),
-                "priceBrl": quote.price_brl,
-                "source": quote.source.value,
-            }
-            for quote in report.quotes[:20]
-        ],
+        "quotes": [_quote_json(quote) for quote in report.quotes[:20]],
         "stats": {
             "candidatesTotal": stats.candidates_total,
             "candidatesScraped": stats.candidates_scraped,
@@ -408,12 +328,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="celest.ia API", version="1.0")
     app.state.settings = settings or load_settings()
 
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=["*"],  # API pública de leitura; restrinja por domínio em produção
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
+    secret = os.environ.get("ENGINE_API_KEY", "").strip()
+
+    @app.middleware("http")
+    async def authenticate(request: Request, call_next):
+        # Nunca confie no endereço de origem atrás do proxy do VPS.
+        if not app.state.settings.mock_mode and request.url.path != "/api/health":
+            token = request.headers.get("authorization", "").encode()
+            if not secret or not hmac.compare_digest(token, f"Bearer {secret}".encode()):
+                return JSONResponse({"detail": "Acesso restrito"}, status_code=401)
+        response = await call_next(request)
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
+    install_reference_jobs(app)
 
     @app.get("/api/health")
     async def health() -> dict:
@@ -469,7 +397,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "demorar; aumente API_SEARCH_TIMEOUT_S no .env ou tente de novo",
             ) from error
         except Exception as error:  # noqa: BLE001 - erro do motor vira 502 legível
-            raise HTTPException(502, f"busca falhou: {error}") from error
+            raise HTTPException(502, "Falha ao consultar as fontes") from error
         return _report_json(report, s)
 
     return app

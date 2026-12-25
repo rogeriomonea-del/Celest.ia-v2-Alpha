@@ -24,12 +24,14 @@ Os primitivos de sessão (open/interact/close) e os parsers vivem em
 from __future__ import annotations
 
 import time
+from datetime import datetime, timezone
 from dataclasses import dataclass
 from typing import Callable
 
 from ..config import Settings
 from ..models import Cabin, DatePrice, FlightOffer, Route, Source
 from .base import ProviderError, ProviderNotConfigured
+from .firecrawl_guard import source_guard
 from .firecrawl_interact import (
     _CABIN_GF,
     close_session,
@@ -48,10 +50,14 @@ _clock = time.monotonic
 #: Formato pedido ao LLM na extração de ofertas. Vai muito além do preço:
 #: companhia, número do voo, cabine, família tarifária, milhas, impostos,
 #: horários, duração, conexões (aeroporto + tempo), aeronave e bagagem.
+EXACT_AIRPORTS = (
+    "Confira os dois códigos IATA. Selecione apenas aeroportos com os códigos exatos. "
+    "Se algum não estiver disponível, pare e responda AIRPORT_MISMATCH."
+)
 OFFER_SCHEMA_HINT = (
     "Responda APENAS com JSON válido, sem nenhum texto ao redor, no formato:\n"
     '{"offers":[{'
-    '"airline":"COPA","airline_iata":"CM","flight_numbers":["CM 702","CM 480"],'
+    '"origin":null,"destination":null,"date":null,"airline":"COPA","airline_iata":"CM","flight_numbers":["CM 702","CM 480"],'
     '"cabin":"economy","fare_brand":"Classic",'
     '"price":1226,"currency":"USD","price_miles":60000,"taxes":180,'
     '"departure_time":"01:40","arrival_time":"11:20","arrival_day_offset":0,'
@@ -59,6 +65,8 @@ OFFER_SCHEMA_HINT = (
     '"layovers":[{"airport":"PTY","minutes":95}],'
     '"aircraft":"Boeing 737-800","baggage":{"carry_on":true,"checked":1},'
     '"seats_left":5,"booking_url":"https://exemplo.com/checkout/voo"}]}.\n'
+    "Leia origin e destination no resultado, com códigos IATA exatos, e date no "
+    "formato AAAA-MM-DD para a partida local. Não copie os dados do pedido. "
     "Regras: extraia TODAS as opções visíveis (todas as companhias e todas as "
     "cabines). cabin deve ser 'economy', 'premium' ou 'business'. currency é o "
     "código ISO (USD/BRL). price_miles só quando o site mostrar emissão em "
@@ -75,7 +83,7 @@ def _copa_steps(*, route: Route, depart, cabin: Cabin = Cabin.ECONOMY, **_) -> l
     return [
         f"1. No campo de origem digite {route.origin}. "
         f"2. No campo de destino digite {route.destination}. "
-        "Selecione a primeira sugestão de cada campo.",
+        + EXACT_AIRPORTS,
         f"Defina somente ida com data de partida {depart_br}. "
         "Confirme 1 adulto e pesquise os voos.",
         "Aguarde os resultados carregarem por completo — todas as companhias, "
@@ -90,7 +98,7 @@ def _latam_steps(*, route: Route, depart, cabin: Cabin = Cabin.ECONOMY, **_) -> 
     return [
         f"1. No campo de origem digite {route.origin}. "
         f"2. No campo de destino digite {route.destination}. "
-        "Selecione a primeira sugestão de cada campo.",
+        + EXACT_AIRPORTS,
         f"Escolha somente ida, data {depart_br} (dia/mês/ano), 1 adulto, "
         "e pesquise. Se aparecer a opção de ver preços em pontos LATAM Pass, "
         "ative-a.",
@@ -102,10 +110,9 @@ def _latam_steps(*, route: Route, depart, cabin: Cabin = Cabin.ECONOMY, **_) -> 
 def _gol_steps(*, route: Route, depart, cabin: Cabin = Cabin.ECONOMY, **_) -> list[str]:
     depart_br = f"{depart.day:02d}/{depart.month:02d}/{depart.year}"
     return [
-        "Se aparecer banner de cookies, aceite. "
         f"1. No campo de origem digite {route.origin}. "
         f"2. No campo de destino digite {route.destination}. "
-        "Selecione a primeira sugestão de cada campo.",
+        + EXACT_AIRPORTS,
         f"Escolha somente ida com data de partida {depart_br}, 1 adulto, "
         "e pesquise os voos. Se o site oferecer ver preços em milhas Smiles, "
         "ative essa visão também.",
@@ -118,10 +125,9 @@ def _gol_steps(*, route: Route, depart, cabin: Cabin = Cabin.ECONOMY, **_) -> li
 def _azul_steps(*, route: Route, depart, cabin: Cabin = Cabin.ECONOMY, **_) -> list[str]:
     depart_br = f"{depart.day:02d}/{depart.month:02d}/{depart.year}"
     return [
-        "Se aparecer banner de cookies, aceite. "
         f"1. No campo de origem digite {route.origin}. "
         f"2. No campo de destino digite {route.destination}. "
-        "Selecione a primeira sugestão de cada campo.",
+        + EXACT_AIRPORTS,
         f"Escolha somente ida com data de partida {depart_br}, 1 adulto, "
         "e pesquise os voos. Se houver a opção de ver preços em pontos "
         "TudoAzul, ative-a.",
@@ -138,7 +144,7 @@ def _google_flights_search_steps(
         "1. Selecione 'Somente ida'. "
         f"2. Origem {route.origin}, destino {route.destination}. "
         f"3. Classe {_CABIN_GF[cabin]}. 4. Data de ida {depart.isoformat()}. "
-        "Selecione a primeira sugestão de cada campo e pesquise.",
+        + EXACT_AIRPORTS + " Só então pesquise.",
         "Aguarde carregar TODOS os resultados de TODAS as companhias. "
         "Para cada voo leia companhia, número, horários, duração, escalas e "
         "preço. " + OFFER_SCHEMA_HINT,
@@ -151,11 +157,13 @@ def _google_flights_calendar_steps(
     return [
         "1. Selecione 'Somente ida'. "
         f"2. Origem {origin}, destino {destination}. "
-        f"3. Classe {_CABIN_GF[cabin]}. Selecione a primeira sugestão de cada campo.",
+        f"3. Classe {_CABIN_GF[cabin]}. " + EXACT_AIRPORTS,
         "Abra o seletor de datas / calendário de preços e leia o preço de cada "
         f"data. Considere apenas datas entre {start.isoformat()} e {end.isoformat()}. "
         "Responda APENAS com JSON válido no formato "
-        '{"calendar":[{"date":"2026-09-20","price":1562,"currency":"BRL"}]}. '
+        '{"calendar":[{"origin":null,"destination":null,"date":null,"cabin":null,"price":null,"currency":null}]}. '
+        "Leia na página os códigos IATA reais de origem e destino, a data local "
+        "AAAA-MM-DD e a cabine economy, premium ou business. "
         "currency é o código ISO (BRL/USD). Não invente datas sem preço.",
     ]
 
@@ -241,6 +249,8 @@ async def _run_steps(settings: Settings, url: str, steps: list[str]) -> str:
                     f"esgotado antes do passo {index}/{len(steps)}"
                 )
             last = await interact(settings, scrape_id, step, timeout_s=step_timeout(remaining))
+            if "AIRPORT_MISMATCH" in last:
+                raise ProviderError("firecrawl: aeroportos não conferem")
     finally:
         await close_session(settings, scrape_id)
     return last
@@ -263,16 +273,19 @@ async def run_offer_script(
         raise ProviderError(f"script de ofertas desconhecido: {script_name!r}")
     _require_firecrawl(settings)
     steps = script.build_steps(route=route, depart=depart, cabin=cabin)
-    raw = await _run_steps(settings, script.url(settings), steps)
+    with source_guard(script.url(settings)):
+        raw = await _run_steps(settings, script.url(settings), steps)
     offers = parse_interact_output(
         raw, carrier=carrier, program=program, route=route, depart=depart,
         source=source, usd_brl_rate=settings.usd_brl_rate,
     )
     if not offers:
         raise ProviderError(
-            f"firecrawl script {script_name} {route.key()}: extração vazia "
-            f"(output: {raw[:120]!r})"
+            f"firecrawl script {script_name} {route.key()}: extração vazia"
         )
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    for offer in offers:
+        offer.raw.update(source_url=script.url(settings), fetched_at=now)
     return offers
 
 
@@ -309,5 +322,9 @@ async def run_calendar_script(
     steps = script.build_steps(
         origin=origin, destination=destination, cabin=cabin, start=start, end=end
     )
-    raw = await _run_steps(settings, script.url(settings), steps)
-    return parse_calendar_output(raw, usd_brl_rate=settings.usd_brl_rate)
+    with source_guard(script.url(settings)):
+        raw = await _run_steps(settings, script.url(settings), steps)
+    return parse_calendar_output(
+        raw, usd_brl_rate=settings.usd_brl_rate, origin=origin, destination=destination,
+        cabin=cabin, start=start, end=end,
+    )

@@ -7,6 +7,7 @@ buscas, entra com Google ou Apple.
 - **Login Google/Apple** via Supabase Auth.
 - **Buscas salvas** em Postgres (Supabase) com RLS por usuário.
 - **Módulo de milhas**: equivalente em milhas pelo milheiro do programa, award real via seats.aero (Smiles, TudoAzul, ConnectMiles e internacionais), custo efetivo e milheiro de equilíbrio.
+- [Comparação de datas e fontes externas](docs/comparacao-de-voos.md) com referências opcionais do motor.
 - Fora da v1: reserva/pagamento.
 
 ## Arquitetura
@@ -42,7 +43,7 @@ O `vercel.json` da raiz do repositório pertence a um segundo projeto Vercel,
 │   ├── supabase/migrations/ # SQL (saved_searches + RLS + limites)
 │   ├── vercel.json          # build, funções e cabeçalhos de segurança (CSP)
 │   └── .env.example
-├── engine/                  # motor Python multi-agente do dono (guardado, desligado; ver engine/README.md)
+├── engine/                  # motor Python opcional de referências (ver engine/README.md)
 ├── docs/go-live-plan.md     # decisões e checklist de go-live
 ├── tests/                   # testes dos protótipos Python
 ├── research_planner.py      # protótipo legado

@@ -6,7 +6,7 @@ robusta:
 1. **firecrawl_interact** — sessão de browser viva (Firecrawl v2): preenche o
    formulário e extrai tarifas de várias companhias de uma vez. Mais rápido e
    econômico; é o fluxo preferido quando funciona.
-2. **firecrawl_scrape** — Firecrawl estático (/v1/scrape) sobre o deep-link.
+2. **firecrawl_scrape** — Firecrawl estático (/v2/scrape) sobre o deep-link.
 3. **playwright_local** — Chromium local interceptando o JSON de preços.
 
 A ORDEM em que são tentadas não é fixa: `StrategySelector` a reordena a cada
@@ -23,6 +23,7 @@ from datetime import date
 
 from ..models import Cabin, FlightOffer, Route
 from ..providers import firecrawl, firecrawl_interact
+from ..providers.firecrawl_guard import Blocked, source_guard
 from ..providers.firecrawl import _SITE_META as _URL_META
 from ..providers.airline_scraper import scrape_airline
 from ..providers.base import ProviderError, ProviderNotConfigured
@@ -62,7 +63,7 @@ async def _per_cabin(agent, route, depart, fetch) -> list[FlightOffer]:
     for cabin in _cabins_for(agent):
         try:
             offers.extend(await fetch(cabin))
-        except ProviderNotConfigured:
+        except (ProviderNotConfigured, Blocked):
             raise
         except ProviderError as error:
             errors.append(f"{cabin.value}: {error}")
@@ -141,7 +142,8 @@ class AirlineScraperAgent(Agent):
         for strategy in order:
             started = time.monotonic()
             try:
-                offers = await STRATEGY_FUNCS[strategy](self, route, depart)
+                with source_guard(self.site):
+                    offers = await STRATEGY_FUNCS[strategy](self, route, depart)
             except asyncio.CancelledError:
                 # só o teto PRÓPRIO do subagente conta como falha por timeout da
                 # estratégia; um cancelamento de fora (busca pai cancelada) não
@@ -177,6 +179,8 @@ class AirlineScraperAgent(Agent):
                     success=False, error=str(error),
                 )
                 self.log(f"{strategy} falhou: {error}")
+                if isinstance(error, Blocked):
+                    raise
                 last_error = error
                 continue
             except Exception as error:  # noqa: BLE001 - bug numa estratégia

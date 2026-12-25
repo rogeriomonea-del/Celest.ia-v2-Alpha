@@ -28,6 +28,7 @@ from ..models import (
     SearchStats,
     offer_identity,
 )
+from ..providers.firecrawl_guard import search_usage
 from ..routes import RouteCatalog
 from ..storage import record_carriers, record_report
 from .base import Agent, AgentContext
@@ -97,6 +98,17 @@ class Orchestrator(Agent):
 
     # ---------------------------------------------------------------- search
     async def search(self, request: SearchRequest) -> SearchReport:
+        with search_usage() as usage:
+            report = await self._search(request)
+            if usage.credits or usage.rejected or usage.incomplete:
+                total = "incompletos" if usage.incomplete else str(usage.credits)
+                report.agent_log.append(
+                    f"Firecrawl · créditos de scrape informados: {total} · "
+                    f"valores descartados: {usage.rejected}"
+                )
+            return report
+
+    async def _search(self, request: SearchRequest) -> SearchReport:
         started = time.monotonic()
         # marcos por busca: reusar o mesmo Orchestrator para buscas seguidas
         # não pode inflar stats nem repetir o log das anteriores no relatório
@@ -265,10 +277,11 @@ class Orchestrator(Agent):
         já preenchidos."""
         if kept.price_cash_brl is None and dup.price_cash_brl is not None:
             kept.price_cash_brl = dup.price_cash_brl
-            kept.taxes_brl = kept.taxes_brl or dup.taxes_brl
         if kept.price_miles is None and dup.price_miles is not None:
+            # Taxa de emissão acompanha a oferta em milhas, nunca a tarifa em dinheiro.
             kept.price_miles = dup.price_miles
-            kept.miles_program = kept.miles_program or dup.miles_program
+            kept.taxes_brl = dup.taxes_brl
+            kept.miles_program = dup.miles_program or kept.miles_program
         if kept.upgrade_miles is None:
             kept.upgrade_miles = dup.upgrade_miles
         if kept.upgrade_cash_brl is None:
