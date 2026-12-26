@@ -1,0 +1,70 @@
+{
+ "success": true,
+ "data": {
+  "alexandria": [
+   {
+    "provider": "flights-google-com",
+    "capability": "flights/search_flights",
+    "creditsCost": 5,
+    "data": {
+     "available_results": 0,
+     "baggage_policies": [],
+     "continuation": null,
+     "coverage": "first_results_page",
+     "flights": [],
+     "notices": [
+      "Google Flights finished this search and lists no flights for it, without saying why; it may not sell this route or date. Try other dates, nearby airports from suggest_places, or each leg via a hub"
+     ],
+     "observed_at_ms": 1798238271710,
+     "price_scope": "one_way_total",
+     "priced_passengers": {
+      "adults": 1,
+      "children": 0,
+      "infants_in_seat": 0,
+      "infants_on_lap": 0
+     },
+     "query": {
+      "adults": 1,
+      "airlines": [
+       "CM"
+      ],
+      "cabin_class": "economy",
+      "carry_on_bags": 0,
+      "checked_bags": 0,
+      "children": 0,
+      "currency": "BRL",
+      "departure_date": "2027-01-11",
+      "destination": "SDU",
+      "infants_in_seat": 0,
+      "infants_on_lap": 0,
+      "limit": 10,
+      "market": "BR",
+      "max_stops": null,
+      "origin": "CGH",
+      "return_date": null,
+      "selected_outbound": []
+     },
+     "returned": 0,
+     "search_url": "https://www.google.com/travel/flights?tfs=CBwQAhoiEgoyMDI3LTAxLTExMgJDTWoHCAESA0NHSHIHCAESA1NEVUABSAFwAZgBAg&hl=en&gl=BR&curr=BRL",
+     "selected_outbound": null,
+     "skipped_results": 0,
+     "stage": "one_way",
+     "truncated": false
+    },
+    "workflow": {
+     "version": "1.10.4",
+     "digest": "sha256:15131e90afdb4e2c1d1cd5398710ac348d306f599930558a421cd22b976fa3a5"
+    },
+    "warnings": [
+     {
+      "code": "no_flights_listed",
+      "message": "Google Flights finished this search and lists no flights for it, without saying why; it may not sell this route or date. Try other dates, nearby airports from suggest_places, or each leg via a hub"
+     }
+    ],
+    "records": 1,
+    "upstreamStatus": 200
+   }
+  ],
+  "creditsCost": 5
+ }
+}

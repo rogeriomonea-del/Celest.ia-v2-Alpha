@@ -1,0 +1,309 @@
+{
+ "success": true,
+ "data": {
+  "alexandria": [
+   {
+    "provider": "flights-google-com",
+    "capability": "flights/search_flights",
+    "creditsCost": 5,
+    "data": {
+     "available_results": 4,
+     "baggage_policies": [
+      {
+       "airline": "CM",
+       "airline_name": "COPA",
+       "url": "https://www.copaair.com/en-gs/travel-information/baggage-information/checked-baggage/"
+      }
+     ],
+     "continuation": null,
+     "coverage": "first_results_page",
+     "flights": [
+      {
+       "airport_change": false,
+       "bags_included": {
+        "carry_on": 1,
+        "checked": null
+       },
+       "cabin_matches_request": true,
+       "destination": "MCO",
+       "duration_minutes": 680,
+       "group": "other",
+       "origin": "GRU",
+       "price": {
+        "amount": 9178,
+        "currency": "BRL"
+       },
+       "price_with_requested_bags": null,
+       "segments": [
+        {
+         "aircraft": "Boeing 737MAX 9 Passenger",
+         "airline": "CM",
+         "airline_name": "COPA",
+         "arrival_local": "2027-01-01T06:27:00",
+         "cabin_class": "economy",
+         "departure_local": "2027-01-01T01:40:00",
+         "destination": "PTY",
+         "duration_minutes": 407,
+         "flight_number": "758",
+         "origin": "GRU"
+        },
+        {
+         "aircraft": "Boeing 737",
+         "airline": "CM",
+         "airline_name": "COPA",
+         "arrival_local": "2027-01-01T11:00:00",
+         "cabin_class": "economy",
+         "departure_local": "2027-01-01T07:33:00",
+         "destination": "MCO",
+         "duration_minutes": 207,
+         "flight_number": "805",
+         "origin": "PTY"
+        }
+       ],
+       "selection": [
+        {
+         "airline": "CM",
+         "departure_date": "2027-01-01",
+         "destination": "PTY",
+         "flight_number": "758",
+         "origin": "GRU"
+        },
+        {
+         "airline": "CM",
+         "departure_date": "2027-01-01",
+         "destination": "MCO",
+         "flight_number": "805",
+         "origin": "PTY"
+        }
+       ],
+       "stops": 1
+      },
+      {
+       "airport_change": false,
+       "bags_included": {
+        "carry_on": 1,
+        "checked": null
+       },
+       "cabin_matches_request": true,
+       "destination": "MCO",
+       "duration_minutes": 689,
+       "group": "other",
+       "origin": "GRU",
+       "price": {
+        "amount": 9178,
+        "currency": "BRL"
+       },
+       "price_with_requested_bags": null,
+       "segments": [
+        {
+         "aircraft": "Boeing 737MAX 9 Passenger",
+         "airline": "CM",
+         "airline_name": "COPA",
+         "arrival_local": "2027-01-01T08:00:00",
+         "cabin_class": "economy",
+         "departure_local": "2027-01-01T03:10:00",
+         "destination": "PTY",
+         "duration_minutes": 410,
+         "flight_number": "702",
+         "origin": "GRU"
+        },
+        {
+         "aircraft": "Boeing 737",
+         "airline": "CM",
+         "airline_name": "COPA",
+         "arrival_local": "2027-01-01T12:39:00",
+         "cabin_class": "economy",
+         "departure_local": "2027-01-01T09:08:00",
+         "destination": "MCO",
+         "duration_minutes": 211,
+         "flight_number": "867",
+         "origin": "PTY"
+        }
+       ],
+       "selection": [
+        {
+         "airline": "CM",
+         "departure_date": "2027-01-01",
+         "destination": "PTY",
+         "flight_number": "702",
+         "origin": "GRU"
+        },
+        {
+         "airline": "CM",
+         "departure_date": "2027-01-01",
+         "destination": "MCO",
+         "flight_number": "867",
+         "origin": "PTY"
+        }
+       ],
+       "stops": 1
+      },
+      {
+       "airport_change": false,
+       "bags_included": {
+        "carry_on": 1,
+        "checked": null
+       },
+       "cabin_matches_request": true,
+       "destination": "MCO",
+       "duration_minutes": 765,
+       "group": "other",
+       "origin": "GRU",
+       "price": {
+        "amount": 9178,
+        "currency": "BRL"
+       },
+       "price_with_requested_bags": null,
+       "segments": [
+        {
+         "aircraft": "Boeing 737MAX 9 Passenger",
+         "airline": "CM",
+         "airline_name": "COPA",
+         "arrival_local": "2027-01-01T09:40:00",
+         "cabin_class": "economy",
+         "departure_local": "2027-01-01T04:50:00",
+         "destination": "PTY",
+         "duration_minutes": 410,
+         "flight_number": "744",
+         "origin": "GRU"
+        },
+        {
+         "aircraft": "Boeing 737",
+         "airline": "CM",
+         "airline_name": "COPA",
+         "arrival_local": "2027-01-01T15:35:00",
+         "cabin_class": "economy",
+         "departure_local": "2027-01-01T12:04:00",
+         "destination": "MCO",
+         "duration_minutes": 211,
+         "flight_number": "478",
+         "origin": "PTY"
+        }
+       ],
+       "selection": [
+        {
+         "airline": "CM",
+         "departure_date": "2027-01-01",
+         "destination": "PTY",
+         "flight_number": "744",
+         "origin": "GRU"
+        },
+        {
+         "airline": "CM",
+         "departure_date": "2027-01-01",
+         "destination": "MCO",
+         "flight_number": "478",
+         "origin": "PTY"
+        }
+       ],
+       "stops": 1
+      },
+      {
+       "airport_change": false,
+       "bags_included": {
+        "carry_on": 1,
+        "checked": null
+       },
+       "cabin_matches_request": true,
+       "destination": "MCO",
+       "duration_minutes": 770,
+       "group": "other",
+       "origin": "GRU",
+       "price": {
+        "amount": 9178,
+        "currency": "BRL"
+       },
+       "price_with_requested_bags": null,
+       "segments": [
+        {
+         "aircraft": "Boeing 737MAX 9 Passenger",
+         "airline": "CM",
+         "airline_name": "COPA",
+         "arrival_local": "2027-01-01T16:01:00",
+         "cabin_class": "economy",
+         "departure_local": "2027-01-01T11:10:00",
+         "destination": "PTY",
+         "duration_minutes": 411,
+         "flight_number": "700",
+         "origin": "GRU"
+        },
+        {
+         "aircraft": "Boeing 737MAX 9 Passenger",
+         "airline": "CM",
+         "airline_name": "COPA",
+         "arrival_local": "2027-01-01T22:00:00",
+         "cabin_class": "economy",
+         "departure_local": "2027-01-01T18:30:00",
+         "destination": "MCO",
+         "duration_minutes": 210,
+         "flight_number": "285",
+         "origin": "PTY"
+        }
+       ],
+       "selection": [
+        {
+         "airline": "CM",
+         "departure_date": "2027-01-01",
+         "destination": "PTY",
+         "flight_number": "700",
+         "origin": "GRU"
+        },
+        {
+         "airline": "CM",
+         "departure_date": "2027-01-01",
+         "destination": "MCO",
+         "flight_number": "285",
+         "origin": "PTY"
+        }
+       ],
+       "stops": 1
+      }
+     ],
+     "notices": [],
+     "observed_at_ms": 1798238248921,
+     "price_scope": "one_way_total",
+     "priced_passengers": {
+      "adults": 1,
+      "children": 0,
+      "infants_in_seat": 0,
+      "infants_on_lap": 0
+     },
+     "query": {
+      "adults": 1,
+      "airlines": [
+       "CM"
+      ],
+      "cabin_class": "economy",
+      "carry_on_bags": 0,
+      "checked_bags": 0,
+      "children": 0,
+      "currency": "BRL",
+      "departure_date": "2027-01-01",
+      "destination": "MCO",
+      "infants_in_seat": 0,
+      "infants_on_lap": 0,
+      "limit": 10,
+      "market": "BR",
+      "max_stops": null,
+      "origin": "GRU",
+      "return_date": null,
+      "selected_outbound": []
+     },
+     "returned": 4,
+     "search_url": "https://www.google.com/travel/flights?tfs=CBwQAhoiEgoyMDI3LTAxLTAxMgJDTWoHCAESA0dSVXIHCAESA01DT0ABSAFwAZgBAg&hl=en&gl=BR&curr=BRL",
+     "selected_outbound": null,
+     "skipped_results": 0,
+     "stage": "one_way",
+     "truncated": false
+    },
+    "workflow": {
+     "version": "1.10.4",
+     "digest": "sha256:15131e90afdb4e2c1d1cd5398710ac348d306f599930558a421cd22b976fa3a5"
+    },
+    "records": 1,
+    "upstreamStatus": 200
+   }
+  ],
+  "creditsCost": 5
+ }
+}

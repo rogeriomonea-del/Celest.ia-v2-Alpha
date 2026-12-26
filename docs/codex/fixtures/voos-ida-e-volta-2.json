@@ -1,0 +1,252 @@
+{
+ "success": true,
+ "data": {
+  "alexandria": [
+   {
+    "provider": "flights-google-com",
+    "capability": "flights/search_flights",
+    "creditsCost": 5,
+    "data": {
+     "available_results": 2,
+     "baggage_policies": [
+      {
+       "airline": "CM",
+       "airline_name": "COPA",
+       "url": "https://www.copaair.com/en-gs/travel-information/baggage-information/checked-baggage/"
+      }
+     ],
+     "continuation": null,
+     "coverage": "first_results_page",
+     "flights": [
+      {
+       "airport_change": false,
+       "bags_included": {
+        "carry_on": 1,
+        "checked": null
+       },
+       "cabin_matches_request": true,
+       "destination": "GRU",
+       "duration_minutes": 673,
+       "group": "other",
+       "origin": "MCO",
+       "price": {
+        "amount": 11419,
+        "currency": "BRL"
+       },
+       "price_with_requested_bags": null,
+       "segments": [
+        {
+         "aircraft": "Boeing 737MAX 8 Passenger",
+         "airline": "CM",
+         "airline_name": "COPA",
+         "arrival_local": "2027-01-15T17:53:00",
+         "cabin_class": "economy",
+         "departure_local": "2027-01-15T14:22:00",
+         "destination": "PTY",
+         "duration_minutes": 211,
+         "flight_number": "868",
+         "origin": "MCO"
+        },
+        {
+         "aircraft": "Boeing 737MAX 9 Passenger",
+         "airline": "CM",
+         "airline_name": "COPA",
+         "arrival_local": "2027-01-16T03:35:00",
+         "cabin_class": "economy",
+         "departure_local": "2027-01-15T18:37:00",
+         "destination": "GRU",
+         "duration_minutes": 418,
+         "flight_number": "810",
+         "origin": "PTY"
+        }
+       ],
+       "selection": [
+        {
+         "airline": "CM",
+         "departure_date": "2027-01-15",
+         "destination": "PTY",
+         "flight_number": "868",
+         "origin": "MCO"
+        },
+        {
+         "airline": "CM",
+         "departure_date": "2027-01-15",
+         "destination": "GRU",
+         "flight_number": "810",
+         "origin": "PTY"
+        }
+       ],
+       "stops": 1
+      },
+      {
+       "airport_change": false,
+       "bags_included": {
+        "carry_on": 1,
+        "checked": null
+       },
+       "cabin_matches_request": true,
+       "destination": "GRU",
+       "duration_minutes": 704,
+       "group": "other",
+       "origin": "MCO",
+       "price": {
+        "amount": 11902,
+        "currency": "BRL"
+       },
+       "price_with_requested_bags": null,
+       "segments": [
+        {
+         "aircraft": "Boeing 737",
+         "airline": "CM",
+         "airline_name": "COPA",
+         "arrival_local": "2027-01-15T10:33:00",
+         "cabin_class": "economy",
+         "departure_local": "2027-01-15T07:06:00",
+         "destination": "PTY",
+         "duration_minutes": 207,
+         "flight_number": "435",
+         "origin": "MCO"
+        },
+        {
+         "aircraft": "Boeing 737MAX 9 Passenger",
+         "airline": "CM",
+         "airline_name": "COPA",
+         "arrival_local": "2027-01-15T20:50:00",
+         "cabin_class": "economy",
+         "departure_local": "2027-01-15T11:54:00",
+         "destination": "GRU",
+         "duration_minutes": 416,
+         "flight_number": "701",
+         "origin": "PTY"
+        }
+       ],
+       "selection": [
+        {
+         "airline": "CM",
+         "departure_date": "2027-01-15",
+         "destination": "PTY",
+         "flight_number": "435",
+         "origin": "MCO"
+        },
+        {
+         "airline": "CM",
+         "departure_date": "2027-01-15",
+         "destination": "GRU",
+         "flight_number": "701",
+         "origin": "PTY"
+        }
+       ],
+       "stops": 1
+      }
+     ],
+     "notices": [],
+     "observed_at_ms": 1798238385973,
+     "price_scope": "round_trip_total",
+     "priced_passengers": {
+      "adults": 1,
+      "children": 0,
+      "infants_in_seat": 0,
+      "infants_on_lap": 0
+     },
+     "query": {
+      "adults": 1,
+      "airlines": [
+       "CM"
+      ],
+      "cabin_class": "economy",
+      "carry_on_bags": 0,
+      "checked_bags": 0,
+      "children": 0,
+      "currency": "BRL",
+      "departure_date": "2027-01-01",
+      "destination": "MCO",
+      "infants_in_seat": 0,
+      "infants_on_lap": 0,
+      "limit": 10,
+      "market": "BR",
+      "max_stops": null,
+      "origin": "GRU",
+      "return_date": "2027-01-15",
+      "selected_outbound": [
+       {
+        "airline": "CM",
+        "departure_date": "2027-01-01",
+        "destination": "PTY",
+        "flight_number": "758",
+        "origin": "GRU"
+       },
+       {
+        "airline": "CM",
+        "departure_date": "2027-01-01",
+        "destination": "MCO",
+        "flight_number": "805",
+        "origin": "PTY"
+       }
+      ]
+     },
+     "returned": 2,
+     "search_url": "https://www.google.com/travel/flights?tfs=CBwQAhpkEgoyMDI3LTAxLTAxIh8KA0dSVRIKMjAyNy0wMS0wMRoDUFRZKgJDTTIDNzU4Ih8KA1BUWRIKMjAyNy0wMS0wMRoDTUNPKgJDTTIDODA1MgJDTWoHCAESA0dSVXIHCAESA01DTxoiEgoyMDI3LTAxLTE1MgJDTWoHCAESA01DT3IHCAESA0dSVUABSAFwAZgBAQ&hl=en&gl=BR&curr=BRL",
+     "selected_outbound": {
+      "airport_change": false,
+      "destination": "MCO",
+      "duration_minutes": 680,
+      "origin": "GRU",
+      "segments": [
+       {
+        "aircraft": "Boeing 737MAX 9 Passenger",
+        "airline": "CM",
+        "airline_name": "COPA",
+        "arrival_local": "2027-01-01T06:27:00",
+        "cabin_class": "economy",
+        "departure_local": "2027-01-01T01:40:00",
+        "destination": "PTY",
+        "duration_minutes": 407,
+        "flight_number": "758",
+        "origin": "GRU"
+       },
+       {
+        "aircraft": "Boeing 737",
+        "airline": "CM",
+        "airline_name": "COPA",
+        "arrival_local": "2027-01-01T11:00:00",
+        "cabin_class": "economy",
+        "departure_local": "2027-01-01T07:33:00",
+        "destination": "MCO",
+        "duration_minutes": 207,
+        "flight_number": "805",
+        "origin": "PTY"
+       }
+      ],
+      "selection": [
+       {
+        "airline": "CM",
+        "departure_date": "2027-01-01",
+        "destination": "PTY",
+        "flight_number": "758",
+        "origin": "GRU"
+       },
+       {
+        "airline": "CM",
+        "departure_date": "2027-01-01",
+        "destination": "MCO",
+        "flight_number": "805",
+        "origin": "PTY"
+       }
+      ],
+      "stops": 1
+     },
+     "skipped_results": 0,
+     "stage": "return",
+     "truncated": false
+    },
+    "workflow": {
+     "version": "1.10.4",
+     "digest": "sha256:15131e90afdb4e2c1d1cd5398710ac348d306f599930558a421cd22b976fa3a5"
+    },
+    "records": 1,
+    "upstreamStatus": 200
+   }
+  ],
+  "creditsCost": 5
+ }
+}

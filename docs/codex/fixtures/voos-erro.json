@@ -1,0 +1,17 @@
+{
+ "success": true,
+ "data": {
+  "alexandria": [
+   {
+    "provider": "flights-google-com",
+    "capability": "flights/search_flights",
+    "error": {
+     "code": "invalid_option",
+     "message": "The workflow rejected these input options: invalid input: departure_date must be today through 330 days ahead",
+     "status": 400
+    }
+   }
+  ],
+  "creditsCost": 0
+ }
+}
