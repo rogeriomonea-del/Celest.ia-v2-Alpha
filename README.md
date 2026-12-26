@@ -1,92 +1,42 @@
 # Celest.ia
 
-Busca de voos e hotéis. A busca principal de voos é pública. Para salvar
-buscas ou fazer consultas adicionais pelo Firecrawl, entre com Google ou Apple.
+Plataforma de pesquisa de voos, milhas e hospedagem. O código é versionado no [Celest.ia-v2-Alpha](https://github.com/rogeriomonea-del/Celest.ia-v2-Alpha). O ambiente de produção previsto para esta branch é o **VPS da Hostinger com Coolify**.
 
-- **Busca de voos real** via [Duffel](https://duffel.com) (aeroportos, ofertas e preços).
-- **Login Google/Apple** via Supabase Auth.
-- **Buscas salvas** em Postgres (Supabase) com RLS por usuário.
-- **Módulo de milhas**: equivalente em milhas pelo milheiro do programa, award real via seats.aero (Smiles, TudoAzul, ConnectMiles e internacionais), custo efetivo e milheiro de equilíbrio.
-- [Voos e hotéis ao vivo](docs/voos-e-hoteis.md) com itinerários, diárias, disponibilidade e estimativa da viagem.
-- [Comparação de datas e fontes externas](docs/comparacao-de-voos.md) com referências opcionais do motor.
-- Fora da v1: reserva/pagamento.
+## Aplicações no VPS
 
-## Arquitetura
+| Aplicação | Diretório base | Porta interna | Volume | Acesso |
+| --- | --- | --- | --- | --- |
+| Site e API Node 24 | [celestia_dashboard](celestia_dashboard/Dockerfile) | 3000 | `/assets` | HTTPS pelo proxy do Coolify |
+| Motor FastAPI | [Raiz do repositório](Dockerfile) | 8000 | `/dados` | Somente pela rede interna, como `celestia-motor` |
 
-```text
-Navegador (SPA Vite + React)
-   |
-   |-- /api/*  --> Funções Vercel (celestia_dashboard/api) --> Duffel API (ofertas)
-   |                 (tokens só no servidor)           `--> seats.aero API (awards)
-   |
-   `-- Supabase Auth (Google/Apple) e Supabase DB (saved_searches, RLS)
-```
+Consulte o **[guia de operação](docs/operacao.md)** para configurar as duas aplicações, separar as chaves, validar o serviço e voltar de versão. A branch de integração é `codex/celestia-v3`. O CI testa o código e as imagens sem publicar no servidor. Os dois arquivos `vercel.json` apenas desabilitam a publicação automática pela integração antiga.
 
-## Projeto Vercel canônico
+- A busca pública usa Duffel. O módulo de milhas aceita custo do milheiro e consultas opcionais à seats.aero.
+- A conta e as buscas salvas usam Supabase Auth e Postgres externos, com login Google ou Apple e acesso por usuário. As [migrações](celestia_dashboard/supabase/migrations) ficam neste repositório.
+- O próprio site atende `/api/*`. O servidor valida a sessão antes de solicitar [referências de tarifas](docs/comparacao-de-voos.md) ou [voos e hotéis ao vivo](docs/voos-e-hoteis.md) ao [motor privado](engine/README.md). O motor consulta as fontes autorizadas, entre elas a API do Firecrawl.
+- Se o motor estiver indisponível, a busca principal continua independente. A compra e a emissão ficam fora do site.
 
-O projeto canônico é **`celestiadashboard`**, com **Root Directory =
-`celestia_dashboard`**. As funções em `api/` precisam estar na raiz do projeto
-Vercel, por isso o diretório raiz do projeto tem de ser `celestia_dashboard`
-(configuração em `celestia_dashboard/vercel.json`).
+## Desenvolvimento e testes
 
-O `vercel.json` da raiz do repositório pertence a um segundo projeto Vercel,
-**`celest-ia`**, que usa a raiz do repo: ele só publica o front-end estático e
-**não serve `/api`**. Não use esse projeto em produção.
+Use Node 24 e Python 3.12. Os arquivos de exemplo [do site](celestia_dashboard/.env.example) e [do motor](engine/.env.example) listam as variáveis de ambiente. Guarde os valores reais fora do Git.
 
-## Estrutura do repositório
-
-```text
-.
-├── celestia_dashboard/
-│   ├── src/                 # SPA (React + TS + Tailwind); src/shared = contrato HTTP (zod)
-│   ├── api/                 # funções Vercel (/api/*)
-│   ├── server/              # lógica de servidor (Duffel, seats.aero, milhas, validação)
-│   ├── supabase/migrations/ # SQL (saved_searches + RLS + limites)
-│   ├── vercel.json          # build, funções e cabeçalhos de segurança (CSP)
-│   └── .env.example
-├── engine/                  # motor Python opcional de referências (ver engine/README.md)
-├── docs/go-live-plan.md     # decisões e checklist de go-live
-├── tests/                   # testes dos protótipos Python
-├── research_planner.py      # protótipo legado
-├── scrapers.py              # protótipo legado
-└── .github/workflows/ci.yml
-```
-
-`research_planner.py` e `scrapers.py` são **protótipos legados, não usados em
-produção**. Os scrapers não servem para o produto por causa de renderização
-JavaScript, anti-bot e termos de uso das companhias.
-
-## Desenvolvimento local
-
-```bash
+```sh
 cd celestia_dashboard
 npm ci
-cp .env.example .env.local   # preencha os valores
 npm run dev
 ```
 
-`npm run dev` serve apenas o front-end. As funções `/api` rodam localmente
-somente com `vercel dev` (a partir de `celestia_dashboard`).
+O Vite em desenvolvimento e na prévia compartilha o roteador de API com o servidor Node. Para um motor de desenvolvimento na mesma máquina, use `ENGINE_URL=http://127.0.0.1:8000` no site durante `npm run dev`. Na imagem de produção, o destino permitido é `http://celestia-motor:8000`.
 
-## Variáveis de ambiente
+Execute os testes a partir da raiz do repositório.
 
-| Variável | Onde | Descrição |
-| --- | --- | --- |
-| `DUFFEL_ACCESS_TOKEN` | servidor | Token Duffel (`duffel_test_...` em previews). Nunca no cliente. |
-| `VITE_SUPABASE_URL` | cliente | URL do projeto Supabase. |
-| `VITE_SUPABASE_ANON_KEY` | cliente | Chave anon pública do Supabase. |
-
-## Testes
-
-```bash
-cd celestia_dashboard && npm run typecheck && npm test   # web
-pip install -r requirements-dev.txt && pytest -q         # Python (na raiz)
+```sh
+(cd celestia_dashboard && npm ci && npm test && npm run build)
+python -m pip install -r requirements-dev.txt -r engine/requirements.txt
+python -m pytest -q
+bash .github/scripts/test-images.sh
 ```
 
-O CI (`.github/workflows/ci.yml`) roda os dois conjuntos mais `vite build`.
+O último comando requer Docker e cria uma rede e volumes descartáveis. Usa credenciais de teste, sem efetuar compras ou consultar tarifas externas. Os protótipos `research_planner.py` e `scrapers.py` da raiz ficam fora das imagens.
 
-## Deploy
-
-Siga a seção **"Configuração externa"** de
-[`docs/go-live-plan.md`](docs/go-live-plan.md) (Duffel, Supabase, Google/Apple
-OAuth, URLs de redirect e ajustes na Vercel).
+O [registro de decisões](docs/codex/PLANS.md) separa o trabalho de hospedagem das demais fases do projeto.

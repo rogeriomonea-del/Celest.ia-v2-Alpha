@@ -50,11 +50,11 @@ No catálogo consultado, Skyscanner e eDreams não apareceram como provedores de
 
 ## Operação e limites
 
-O navegador consulta a função de mesma origem `/api/engine/references`. Uma leitura sem parâmetros verifica apenas a configuração da ponte. O botão exige login, e a função confere a sessão no Supabase antes de enviar ao motor um identificador pseudônimo. As rotas de referências do motor aceitam criação, leitura e cancelamento. A resposta ao site exclui logs, credenciais e URLs fora dos domínios previstos.
+O navegador consulta a função de mesma origem `/api/engine/references`. Em produção, uma leitura sem parâmetros verifica o estado do motor privado e das fontes de referência. O botão exige login, e a função confere a sessão no Supabase antes de enviar ao motor um identificador pseudônimo. As rotas de referências do motor aceitam criação, leitura e cancelamento. A resposta ao site exclui logs, credenciais e URLs fora dos domínios previstos.
 
 | Onde | Configuração |
 | --- | --- |
-| Servidor do site | `ENGINE_URL` em HTTPS, `ENGINE_API_KEY` e `ENGINE_USER_HMAC_KEY` independentes, mais URL e chave pública do Supabase. O navegador nunca recebe as três variáveis do motor. |
+| Servidor do site | `ENGINE_URL=http://celestia-motor:8000` na rede privada do [Coolify](operacao.md), `ENGINE_API_KEY` e `ENGINE_USER_HMAC_KEY` independentes, mais URL e chave pública do Supabase. O navegador nunca recebe as três variáveis do motor. |
 | Motor Python | Mesma `ENGINE_API_KEY`, um processo, diretório de dados persistente para SQLite. Em modo real, toda rota exceto `/api/health` exige Bearer, inclusive a API anterior. |
 | Fontes opcionais | `ENGINE_SOURCES` é a lista de fontes autorizadas para o painel. Começar com `google_flights` se houver autorização e `FIRECRAWL_API_KEY`. Outras opções são `skyscanner` com chave de parceiro e `copa,gol,latam,azul` para páginas permitidas. Nenhuma fonte adicionada por padrão. |
 | Cota | `ENGINE_DAILY_QUOTA` vale 6 consultas por pessoa por dia de São Paulo por padrão. Cada criação aceita consome uma unidade, mesmo em caso de cancelamento posterior. Uma consulta ativa por pessoa e quatro no total. Prazo de 90 segundos. Consulta de resultado por até dez minutos após o término. |
@@ -67,7 +67,7 @@ Sem configuração da ponte, o site mantém a busca principal e os atalhos. O mo
 
 - Pesquisa de teste em executiva no Google Flights via Firecrawl Alexandria, entre GRU e MCO. O conector devolveu quatro opções na amostra solicitada. O adaptador Python processou o retorno real e selecionou o menor preço elegível. Custo observado de cinco créditos nessa chamada, sem garantia de preço futuro. O teste não comprou nem reservou nada.
 - Foram consultados o calendário do [Skyscanner](https://skyscanner.net/g/referrals/v1/flights/home?mediaPartnerId=2850210&utm_term=skyscanner_chatgpt_mcp_app) e a busca da eDreams pelo ChatGPT para conferir os formatos. As chaves do ChatGPT não são transferidas ao projeto.
-- Testes locais de compilação, componentes, contratos, isolamento entre contas, cancelamento, limites, falhas e navegação em 390 e 1.440 pixels. Conferência de tela com API de voos simulada. A validação completa entre Vercel, Supabase, motor e contas comerciais ainda depende das credenciais e do ambiente de execução.
+- Testes locais de compilação, componentes, contratos, isolamento entre contas, cancelamento, limites, falhas e navegação em 390 e 1.440 pixels. Conferência de tela com API de voos simulada. A validação completa entre o VPS da Hostinger, Supabase, motor e contas comerciais ainda depende das credenciais e do ambiente de execução.
 - A prioridade de ativação é o Google Flights estruturado. Confirmar preço e disponibilidade na origem antes de qualquer emissão. A seguir, avaliar cobertura incremental de outras fontes antes de gastar créditos por consulta.
 
 Para reproduzir os testes locais em um checkout com dependências instaladas, execute `python -m pytest -q` na raiz. Em `celestia_dashboard`, execute `npm run build` e `npm test`.

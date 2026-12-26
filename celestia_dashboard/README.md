@@ -27,9 +27,10 @@ Google Flights), construída com **React + TypeScript**, **Tailwind CSS** e
 ```bash
 npm ci
 cp .env.example .env.local
-npm run dev        # front-end (Vite); /api só roda com `vercel dev`
-npm run build      # typecheck + build de produção
-npm run preview    # serve o build de produção
+npm run dev        # Vite + API Node no mesmo endereço
+npm run build      # compila o site e o servidor
+npm run preview    # prévia local com API
+npm start          # executa o servidor compilado com as variáveis do ambiente
 ```
 
 ## Estrutura
@@ -59,9 +60,8 @@ src/
 ## Política de privacidade
 
 `privacidade.html` é uma página estática (sem JavaScript) construída como segunda
-entrada do Vite e servida em `/privacidade` (rewrite em `vercel.json`; em `vite` e
-`vite preview`, pelo plugin `cleanUrls` de `vite.config.ts`). O rodapé do app aponta
+entrada do Vite e servida em `/privacidade` por meio de `server/router.ts`,
+compartilhado entre o Vite e o servidor de produção. O rodapé do app aponta
 para ela e `src/privacidade.test.ts` garante que o link e a página continuam
-alinhados. O texto descreve o que o código coleta hoje; o contato do responsável
-está marcado `[PREENCHER]` e precisa ser preenchido antes de publicar a URL nas
-telas de consentimento do Google e da Apple.
+alinhados. Revise os campos de contato e o prazo dos registros do proxy antes
+de publicar. Consulte o [guia do VPS da Hostinger](../docs/operacao.md).
