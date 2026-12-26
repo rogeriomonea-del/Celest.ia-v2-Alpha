@@ -45,7 +45,7 @@ class PriceScoutAgent(Agent):
         # última chamada, lido pelo orquestrador logo após o prefilter)
         collected: list[FlightOffer] = []
         self.metasearch_offers = collected
-        sources = self._sources(collected)
+        sources = self._sources(collected, cabin)
         if not sources:
             self.log("nenhuma fonte de pré-filtro configurada — sem shortlist")
             return {}
@@ -133,7 +133,7 @@ class PriceScoutAgent(Agent):
             error=error,
         )
 
-    def _sources(self, collected: list[FlightOffer]):
+    def _sources(self, collected: list[FlightOffer], requested_cabin: Cabin):
         settings = self.ctx.settings
         sources = []
         if settings.mock_mode:
@@ -160,6 +160,13 @@ class PriceScoutAgent(Agent):
 
             sources.append(("google_flights2", gf2_fetch))
         if settings.has_skyscanner():
+            if settings.skyscanner_api_key:
+                if requested_cabin != Cabin.ECONOMY:
+                    self.log("Skyscanner Indicative desativado para esta cabine")
+                    return sources
+                self.log("Skyscanner Indicative: só ida para 1 adulto em econômica, "
+                         "com preços de até 4 dias atrás")
+
             async def sky_fetch(route: Route, depart: date, cabin: Cabin):
                 return await skyscanner.quote(settings, route, depart, cabin)
 

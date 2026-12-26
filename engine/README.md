@@ -17,7 +17,10 @@ Um orquestrador de agentes para pesquisa de passagens:
 
 ## Status
 
-- **NÃO é usado pelo site.** O `celestia_dashboard` não chama este motor.
+- O site consulta o motor apenas pelo [painel opcional de referências](../docs/comparacao-de-voos.md).
+  Em modo real, configure `ENGINE_API_KEY` no motor e no servidor do site.
+  Só a rota de saúde é pública. O painel requer fontes explícitas em `ENGINE_SOURCES`.
+  A busca normal da Duffel continua independente.
 - **Desligado por padrão.** Sem chaves no ambiente nenhuma API paga é chamada
   e nada é raspado: o scraping só roda com `FIRECRAWL_API_KEY` definida ou com
   o extra Playwright instalado, e `SCRAPE_STRATEGIES` controla quais

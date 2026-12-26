@@ -108,7 +108,7 @@ class SearchHistoryStore:
                     "price_cash_brl": (
                         f"{offer.price_cash_brl:.2f}" if offer.price_cash_brl is not None else ""
                     ),
-                    "taxes_brl": f"{offer.taxes_brl:.2f}",
+                    "taxes_brl": f"{offer.taxes_brl:.2f}" if offer.taxes_brl is not None else "",
                     "price_miles": offer.price_miles or "",
                     "miles_program": offer.miles_program or "",
                     "seats_left": offer.seats_left if offer.seats_left is not None else "",

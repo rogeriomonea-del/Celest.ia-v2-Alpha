@@ -9,20 +9,25 @@ Caminhos suportados (o primeiro configurado é usado):
 
 from __future__ import annotations
 
-from datetime import date, datetime
+import math
+import re
+from datetime import date, datetime, timezone
+from decimal import Decimal
 
 from ..config import Settings
 from ..models import Cabin, FareQuote, Route, Source
-from .base import ProviderError, ProviderNotConfigured, get_json
+from .base import ProviderError, ProviderNotConfigured, get_json, post_json
 
 PARTNERS_URL = (
     "https://partners.api.skyscanner.net/apiservices/v3/flights/indicative/search"
 )
 
-_CABIN_TO_SKY = {
-    Cabin.ECONOMY: "CABIN_CLASS_ECONOMY",
-    Cabin.PREMIUM: "CABIN_CLASS_PREMIUM_ECONOMY",
-    Cabin.BUSINESS: "CABIN_CLASS_BUSINESS",
+# https://developers.skyscanner.net/docs/getting-started/enums#priceunit
+_PRICE_DIVISORS = {
+    "PRICE_UNIT_WHOLE": 1,
+    "PRICE_UNIT_CENTI": 100,
+    "PRICE_UNIT_MILLI": 1_000,
+    "PRICE_UNIT_MICRO": 1_000_000,
 }
 
 
@@ -31,7 +36,7 @@ async def quote(
 ) -> list[FareQuote]:
     if settings.skyscanner_api_key:
         return await _quote_partners(settings, route, depart, cabin)
-    if settings.rapidapi_key:
+    if settings.rapidapi_key and settings.rapidapi_sky_enabled:
         return await _quote_rapidapi(settings, route, depart, cabin)
     raise ProviderNotConfigured(
         "SKYSCANNER_API_KEY/RAPIDAPI_KEY ausentes — Skyscanner desativado"
@@ -41,23 +46,31 @@ async def quote(
 async def _quote_partners(
     settings: Settings, route: Route, depart: date, cabin: Cabin
 ) -> list[FareQuote]:
-    # v3 indicative aceita POST; muitos gateways de parceiros expõem GET
-    # equivalente — mantemos GET com query serializada por simplicidade.
-    params = {
+    """Referência de ida para 1 adulto em econômica, com cache de até 4 dias."""
+    if cabin != Cabin.ECONOMY:
+        return []
+    query = {
         "market": "BR",
         "locale": "pt-BR",
         "currency": "BRL",
-        "originPlace": route.origin,
-        "destinationPlace": route.destination,
-        "date": depart.isoformat(),
-        "cabinClass": _CABIN_TO_SKY[cabin],
+        "queryLegs": [{
+            "originPlace": {"queryPlace": {"iata": route.origin}},
+            "destinationPlace": {"queryPlace": {"iata": route.destination}},
+            "fixedDate": {"year": depart.year, "month": depart.month, "day": depart.day},
+        }],
     }
-    payload = await get_json(
-        PARTNERS_URL,
-        params=params,
-        headers={"x-api-key": settings.skyscanner_api_key},
-        timeout_s=settings.http_timeout_s,
-    )
+    try:
+        payload = await post_json(
+            PARTNERS_URL,
+            json_body={"query": query},
+            headers={"x-api-key": settings.skyscanner_api_key},
+            timeout_s=settings.http_timeout_s,
+        )
+    except ProviderError:
+        # O cliente comum inclui o corpo de erro, que pode ecoar credenciais.
+        raise ProviderError("Falha ao consultar Skyscanner Indicative") from None
+    if not isinstance(payload, dict) or payload.get("status") == "RESULT_STATUS_FAILED":
+        raise ProviderError("Skyscanner Indicative não concluiu a consulta")
     return parse_partners_payload(payload, route, depart, cabin)
 
 
@@ -166,22 +179,63 @@ def _mk_quote(route: Route, depart: date, cabin: Cabin, price: float) -> FareQuo
         cabin=cabin,
         price_brl=float(price),
         source=Source.SKYSCANNER,
-        fetched_at=datetime.utcnow(),
+        fetched_at=datetime.now(timezone.utc),
     )
+
+
+def _brl_price(price: dict) -> float | None:
+    unit = price.get("unit")
+    divisor = _PRICE_DIVISORS.get(unit) if isinstance(unit, str) else None
+    raw = str(price.get("amount"))
+    if not divisor or not re.fullmatch(r"[0-9]{1,20}(?:\.[0-9]{1,8})?", raw):
+        return None
+    value = float(Decimal(raw) / divisor)
+    return value if math.isfinite(value) and value > 0 else None
+
+
+def _matches_place(places: dict, place_id: object, iata: str) -> bool:
+    if not isinstance(place_id, (int, str)) or isinstance(place_id, bool):
+        return False
+    place = places.get(str(place_id))
+    return (isinstance(place, dict) and place.get("iata") == iata
+            and str(place.get("entityId", place_id)) == str(place_id))
 
 
 def parse_partners_payload(
     payload: dict, route: Route, depart: date, cabin: Cabin
 ) -> list[FareQuote]:
+    """Só pares e datas exatos. Uma referência não garante companhia ou escalas."""
+    if cabin != Cabin.ECONOMY or not isinstance(payload, dict):
+        return []
+    content = payload.get("content")
+    results = content.get("results") if isinstance(content, dict) else None
+    if not isinstance(results, dict):
+        return []
+    places, items = results.get("places"), results.get("quotes")
+    if not isinstance(places, dict) or not isinstance(items, dict):
+        return []
     quotes: list[FareQuote] = []
-    results = payload.get("content", {}).get("results", {})
-    for item in (results.get("quotes") or {}).values():
-        amount = (item.get("minPrice") or {}).get("amount")
-        try:
-            price = float(amount)
-        except (TypeError, ValueError):
+    for item in items.values():
+        if not isinstance(item, dict) or item.get("inboundLeg") is not None:
             continue
-        if price > 0:
+        leg, minimum = item.get("outboundLeg"), item.get("minPrice")
+        if not isinstance(leg, dict) or not isinstance(minimum, dict):
+            continue
+        # Na API v3 a moeda normalmente é definida apenas pela consulta.
+        if any(obj.get(key, "BRL") != "BRL"
+               for obj in (payload, content, results, item, minimum)
+               for key in ("currency", "currencyCode")):
+            continue
+        if not (_matches_place(places, leg.get("originPlaceId"), route.origin)
+                and _matches_place(places, leg.get("destinationPlaceId"), route.destination)):
+            continue
+        when = leg.get("departureDateTime")
+        if not isinstance(when, dict) or (
+            when.get("year"), when.get("month"), when.get("day")
+        ) != (depart.year, depart.month, depart.day):
+            continue
+        price = _brl_price(minimum)
+        if price is not None:
             quotes.append(_mk_quote(route, depart, cabin, price))
     return quotes
 

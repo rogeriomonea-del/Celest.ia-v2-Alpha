@@ -108,7 +108,7 @@ class PurchaseCalculator:
         )
 
     def full_miles(self, offer: FlightOffer) -> PurchaseOption | None:
-        if not offer.price_miles:
+        if not offer.price_miles or offer.taxes_brl is None:
             return None
         return self._option(
             Strategy.FULL_MILES,

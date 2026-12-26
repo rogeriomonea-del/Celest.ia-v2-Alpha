@@ -11,6 +11,9 @@ import {
   SearchX,
   SlidersHorizontal,
 } from 'lucide-react'
+import { SearchAlternatives } from './features/comparison/SearchAlternatives'
+import { LiveTravel } from './features/liveTravel/LiveTravel'
+import { rememberFare, type CheckedFare } from './features/comparison/searchOptions'
 import { Header } from './components/Header'
 import { Footer } from './components/Footer'
 import { SearchBar } from './components/SearchBar'
@@ -134,6 +137,7 @@ export default function App() {
   const [errorMessage, setErrorMessage] = useState('')
   const [sortKey, setSortKey] = useState<SortKey>('best')
   const [showMobileFilters, setShowMobileFilters] = useState(false)
+  const [checkedFares, setCheckedFares] = useState<CheckedFare[]>([])
   const [searchedParams, setSearchedParams] = useState<SearchParams | null>(null)
   const [savedId, setSavedId] = useState<string | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
@@ -151,6 +155,7 @@ export default function App() {
   const searchSeqRef = useRef(0)
   const { user, loginOpen } = useAuth()
   const userId = user?.id ?? null
+  useEffect(() => setCheckedFares([]), [userId])
   const wasLoginOpenRef = useRef(false)
   const { save, loaded: savedListLoaded } = useSavedSearches()
   const loading = status === 'loading'
@@ -177,6 +182,9 @@ export default function App() {
       (response) => {
         if (controller.signal.aborted) return
         const { offers } = response
+        setCheckedFares(previous =>
+          rememberFare(previous, nextParams, offers, response.liveMode, response.searchedAt),
+        )
         setResults(offers)
         setTotalOffers(response.totalOffers)
         setTruncated(response.truncated)
@@ -391,6 +399,22 @@ export default function App() {
               )}
             </div>
           </div>
+
+          <LiveTravel query={shown} searched={!!searchedParams} sort={sortKey}
+            direct={status === 'results' && filters?.stops.length === 1 && filters.stops[0] === 0} />
+
+          {searchedParams && (
+            <SearchAlternatives
+              query={searchedParams}
+              history={checkedFares}
+              sort={sortKey}
+              direct={status === 'results' && filters?.stops.length === 1 && filters.stops[0] === 0}
+              onSearch={(trip) => {
+                setFormKey(key => key + 1)
+                runSearch(trip)
+              }}
+            />
+          )}
 
           {status === 'results' && milesPrefs.enabled && milesSummary?.awardsNote && (
             <p role="note" className="mb-5 text-sm text-slate-500">

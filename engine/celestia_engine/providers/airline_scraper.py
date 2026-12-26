@@ -93,7 +93,7 @@ def parse_airline_payload(
     for node in nodes:
         cash = _first_number(node, ("price", "totalprice", "amount", "fareamount", "total"))
         miles = _first_number(node, ("miles", "milesamount", "points", "award"))
-        taxes = _first_number(node, ("taxes", "tax", "fees", "taxamount")) or 0.0
+        taxes = _first_number(node, ("taxes", "tax", "fees", "taxamount"))
         numbers = _extract_flight_numbers(node, carrier)
         if cash is None and miles is None:
             continue
@@ -106,7 +106,7 @@ def parse_airline_payload(
                 depart=depart,
                 cabin=cabin,
                 price_cash_brl=cash,
-                taxes_brl=float(taxes),
+                taxes_brl=taxes,
                 price_miles=int(miles) if miles else None,
                 miles_program=program if miles else None,
                 source=source,
