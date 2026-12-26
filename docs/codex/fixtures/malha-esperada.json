@@ -1,0 +1,298 @@
+{
+ "fonte": "ANAC/SIROS registros.csv, arquivo de 2026-12-25 08:03 UTC (CC BY)",
+ "regra": "7 dias a partir da data; voo distinto = (Nº Voo, data, Horário Partida); duracao_min = mediana de (chegada - partida) módulo 1440 sobre os voos distintos",
+ "semanas": {
+  "2026-12-25": [
+   {
+    "empresa": "AAL",
+    "origem": "KMIA",
+    "destino": "SBGR",
+    "voos": 21,
+    "assentos": 6258,
+    "duracao_min": 510
+   },
+   {
+    "empresa": "AAL",
+    "origem": "SBGR",
+    "destino": "KMIA",
+    "voos": 21,
+    "assentos": 6258,
+    "duracao_min": 520
+   },
+   {
+    "empresa": "ACN",
+    "origem": "SBEG",
+    "destino": "SWBC",
+    "voos": 1,
+    "assentos": 9,
+    "duracao_min": 100
+   },
+   {
+    "empresa": "ACN",
+    "origem": "SWBC",
+    "destino": "SBEG",
+    "voos": 1,
+    "assentos": 9,
+    "duracao_min": 105
+   },
+   {
+    "empresa": "AZU",
+    "origem": "SBRJ",
+    "destino": "SBSP",
+    "voos": 56,
+    "assentos": 6644,
+    "duracao_min": 70.0
+   },
+   {
+    "empresa": "AZU",
+    "origem": "SBSP",
+    "destino": "SBRJ",
+    "voos": 56,
+    "assentos": 6644,
+    "duracao_min": 60.0
+   },
+   {
+    "empresa": "CMP",
+    "origem": "MPTO",
+    "destino": "SBGR",
+    "voos": 40,
+    "assentos": 6640,
+    "duracao_min": 415.0
+   },
+   {
+    "empresa": "CMP",
+    "origem": "SBGR",
+    "destino": "MPTO",
+    "voos": 40,
+    "assentos": 6640,
+    "duracao_min": 415.0
+   },
+   {
+    "empresa": "GLO",
+    "origem": "SBRJ",
+    "destino": "SBSP",
+    "voos": 147,
+    "assentos": 23166,
+    "duracao_min": 70
+   },
+   {
+    "empresa": "GLO",
+    "origem": "SBSP",
+    "destino": "SBRJ",
+    "voos": 146,
+    "assentos": 23028,
+    "duracao_min": 60.0
+   },
+   {
+    "empresa": "TAM",
+    "origem": "KMIA",
+    "destino": "SBGR",
+    "voos": 17,
+    "assentos": 5581,
+    "duracao_min": 510
+   },
+   {
+    "empresa": "TAM",
+    "origem": "LPPT",
+    "destino": "SBGR",
+    "voos": 14,
+    "assentos": 4669,
+    "duracao_min": 610.0
+   },
+   {
+    "empresa": "TAM",
+    "origem": "SBGR",
+    "destino": "KMIA",
+    "voos": 17,
+    "assentos": 5581,
+    "duracao_min": 505
+   },
+   {
+    "empresa": "TAM",
+    "origem": "SBGR",
+    "destino": "LPPT",
+    "voos": 14,
+    "assentos": 4669,
+    "duracao_min": 575.0
+   },
+   {
+    "empresa": "TAM",
+    "origem": "SBRJ",
+    "destino": "SBSP",
+    "voos": 116,
+    "assentos": 16812,
+    "duracao_min": 70.0
+   },
+   {
+    "empresa": "TAM",
+    "origem": "SBSP",
+    "destino": "SBRJ",
+    "voos": 116,
+    "assentos": 16812,
+    "duracao_min": 60.0
+   },
+   {
+    "empresa": "TAP",
+    "origem": "LPPT",
+    "destino": "SBGR",
+    "voos": 19,
+    "assentos": 5434,
+    "duracao_min": 625
+   },
+   {
+    "empresa": "TAP",
+    "origem": "SBGR",
+    "destino": "LPPT",
+    "voos": 19,
+    "assentos": 5434,
+    "duracao_min": 595
+   }
+  ],
+  "2027-01-15": [
+   {
+    "empresa": "AAL",
+    "origem": "KMIA",
+    "destino": "SBGR",
+    "voos": 21,
+    "assentos": 6258,
+    "duracao_min": 510
+   },
+   {
+    "empresa": "AAL",
+    "origem": "SBGR",
+    "destino": "KMIA",
+    "voos": 21,
+    "assentos": 6258,
+    "duracao_min": 515
+   },
+   {
+    "empresa": "ACN",
+    "origem": "SBEG",
+    "destino": "SWBC",
+    "voos": 4,
+    "assentos": 36,
+    "duracao_min": 100.0
+   },
+   {
+    "empresa": "ACN",
+    "origem": "SWBC",
+    "destino": "SBEG",
+    "voos": 4,
+    "assentos": 36,
+    "duracao_min": 105.0
+   },
+   {
+    "empresa": "AZU",
+    "origem": "SBRJ",
+    "destino": "SBSP",
+    "voos": 61,
+    "assentos": 7234,
+    "duracao_min": 70
+   },
+   {
+    "empresa": "AZU",
+    "origem": "SBSP",
+    "destino": "SBRJ",
+    "voos": 62,
+    "assentos": 7352,
+    "duracao_min": 60.0
+   },
+   {
+    "empresa": "CMP",
+    "origem": "MPTO",
+    "destino": "SBGR",
+    "voos": 42,
+    "assentos": 6972,
+    "duracao_min": 415.0
+   },
+   {
+    "empresa": "CMP",
+    "origem": "SBGR",
+    "destino": "MPTO",
+    "voos": 42,
+    "assentos": 6972,
+    "duracao_min": 410.0
+   },
+   {
+    "empresa": "GLO",
+    "origem": "SBRJ",
+    "destino": "SBSP",
+    "voos": 152,
+    "assentos": 26736,
+    "duracao_min": 70.0
+   },
+   {
+    "empresa": "GLO",
+    "origem": "SBSP",
+    "destino": "SBRJ",
+    "voos": 152,
+    "assentos": 26736,
+    "duracao_min": 60.0
+   },
+   {
+    "empresa": "TAM",
+    "origem": "KMIA",
+    "destino": "SBGR",
+    "voos": 17,
+    "assentos": 5581,
+    "duracao_min": 500
+   },
+   {
+    "empresa": "TAM",
+    "origem": "LPPT",
+    "destino": "SBGR",
+    "voos": 14,
+    "assentos": 4669,
+    "duracao_min": 610.0
+   },
+   {
+    "empresa": "TAM",
+    "origem": "SBGR",
+    "destino": "KMIA",
+    "voos": 17,
+    "assentos": 5581,
+    "duracao_min": 505
+   },
+   {
+    "empresa": "TAM",
+    "origem": "SBGR",
+    "destino": "LPPT",
+    "voos": 14,
+    "assentos": 4669,
+    "duracao_min": 575.0
+   },
+   {
+    "empresa": "TAM",
+    "origem": "SBRJ",
+    "destino": "SBSP",
+    "voos": 128,
+    "assentos": 18504,
+    "duracao_min": 70.0
+   },
+   {
+    "empresa": "TAM",
+    "origem": "SBSP",
+    "destino": "SBRJ",
+    "voos": 128,
+    "assentos": 18504,
+    "duracao_min": 60.0
+   },
+   {
+    "empresa": "TAP",
+    "origem": "LPPT",
+    "destino": "SBGR",
+    "voos": 18,
+    "assentos": 5148,
+    "duracao_min": 625.0
+   },
+   {
+    "empresa": "TAP",
+    "origem": "SBGR",
+    "destino": "LPPT",
+    "voos": 18,
+    "assentos": 5148,
+    "duracao_min": 595.0
+   }
+  ]
+ }
+}

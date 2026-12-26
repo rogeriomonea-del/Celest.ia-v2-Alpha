@@ -1,0 +1,64 @@
+{
+ "aviso": "Valores fictícios. Estrutura real.",
+ "lido_em": "2026-12-25T21:00:00Z",
+ "tarifas": [
+  {
+   "origem": "CGH",
+   "origem_e_cidade": false,
+   "destino": "SSA",
+   "ida": "2027-02-10",
+   "volta": null,
+   "preco_total": 612.35,
+   "moeda": "BRL",
+   "cabine": "economy",
+   "visto_em": "2026-12-25T20:42:00Z"
+  },
+  {
+   "origem": "SAO",
+   "origem_e_cidade": true,
+   "destino": "SSA",
+   "ida": "2027-02-10",
+   "volta": null,
+   "preco_total": 598.1,
+   "moeda": "BRL",
+   "cabine": "economy",
+   "visto_em": "2026-12-25T18:00:00Z"
+  },
+  {
+   "origem": "GRU",
+   "origem_e_cidade": false,
+   "destino": "SSA",
+   "ida": "2027-02-10",
+   "volta": "2027-02-17",
+   "preco_total": 1204.9,
+   "moeda": "BRL",
+   "cabine": "economy",
+   "visto_em": "2026-12-24T21:00:00Z"
+  },
+  {
+   "origem": "GRU",
+   "origem_e_cidade": false,
+   "destino": "PTY",
+   "ida": "2027-03-03",
+   "volta": "2027-03-10",
+   "preco_total": 540.25,
+   "moeda": "USD",
+   "cabine": "economy",
+   "visto_em": "2026-12-25T20:00:00Z"
+  }
+ ],
+ "descartadas": [
+  {
+   "motivo": "priceLastSeen nulo: não dá para dizer de quando é o preço",
+   "onde": "StandardFareModule"
+  },
+  {
+   "motivo": "sem o campo priceLastSeen",
+   "onde": "DpaHeadline"
+  },
+  {
+   "motivo": "sem o campo priceLastSeen e sem rota",
+   "onde": "ROOT_QUERY"
+  }
+ ]
+}

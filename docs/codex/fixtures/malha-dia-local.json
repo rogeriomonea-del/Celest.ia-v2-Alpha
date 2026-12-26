@@ -1,0 +1,122 @@
+{
+ "regra": "O SIROS grava data, dia da semana e hora em UTC. Converta a partida para o fuso da origem e só então compare com o dia que a pessoa escolheu.",
+ "fusos": {
+  "SBGR": "America/Sao_Paulo",
+  "LPPT": "Europe/Lisbon"
+ },
+ "dias": [
+  {
+   "origem": "SBGR",
+   "destino": "LPPT",
+   "dia_local": "2027-01-14",
+   "voos": [
+    {
+     "empresa": "TAP",
+     "voo": "0082",
+     "partida_local": "16:20"
+    },
+    {
+     "empresa": "TAM",
+     "voo": "8146",
+     "partida_local": "17:55"
+    },
+    {
+     "empresa": "TAP",
+     "voo": "0088",
+     "partida_local": "23:15"
+    },
+    {
+     "empresa": "TAM",
+     "voo": "8148",
+     "partida_local": "23:30"
+    }
+   ]
+  },
+  {
+   "origem": "SBGR",
+   "destino": "LPPT",
+   "dia_local": "2027-01-15",
+   "voos": [
+    {
+     "empresa": "TAP",
+     "voo": "0084",
+     "partida_local": "01:30"
+    },
+    {
+     "empresa": "TAP",
+     "voo": "0082",
+     "partida_local": "16:20"
+    },
+    {
+     "empresa": "TAM",
+     "voo": "8146",
+     "partida_local": "17:55"
+    },
+    {
+     "empresa": "TAM",
+     "voo": "8148",
+     "partida_local": "22:40"
+    },
+    {
+     "empresa": "TAP",
+     "voo": "0088",
+     "partida_local": "23:15"
+    }
+   ]
+  },
+  {
+   "origem": "SBGR",
+   "destino": "LPPT",
+   "dia_local": "2027-01-16",
+   "voos": [
+    {
+     "empresa": "TAP",
+     "voo": "0082",
+     "partida_local": "16:20"
+    },
+    {
+     "empresa": "TAM",
+     "voo": "8146",
+     "partida_local": "17:50"
+    },
+    {
+     "empresa": "TAM",
+     "voo": "8148",
+     "partida_local": "22:10"
+    },
+    {
+     "empresa": "TAP",
+     "voo": "0088",
+     "partida_local": "23:15"
+    }
+   ]
+  },
+  {
+   "origem": "LPPT",
+   "destino": "SBGR",
+   "dia_local": "2027-01-15",
+   "voos": [
+    {
+     "empresa": "TAM",
+     "voo": "8147",
+     "partida_local": "08:50"
+    },
+    {
+     "empresa": "TAP",
+     "voo": "0089",
+     "partida_local": "12:30"
+    },
+    {
+     "empresa": "TAM",
+     "voo": "8149",
+     "partida_local": "14:35"
+    },
+    {
+     "empresa": "TAP",
+     "voo": "0087",
+     "partida_local": "23:25"
+    }
+   ]
+  }
+ ]
+}

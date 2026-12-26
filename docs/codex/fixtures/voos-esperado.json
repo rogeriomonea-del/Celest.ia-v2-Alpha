@@ -1,0 +1,774 @@
+{
+ "_comentario": "Resultado que o leitor deve produzir para cada amostra. Preço e malas por pessoa: a resposta traz os do grupo inteiro. Horários com o fuso do aeroporto. priceScope: one_way_total (só ida), round_trip_from (ida e volta a partir de, falta escolher a volta), round_trip_total (ida e volta fechada). comparacao: uma reserva de ida e volta contra duas de só ida, na Copa.",
+ "voos-so-ida.json": {
+  "state": "ok",
+  "priceScope": "one_way_total",
+  "fetchedAt": "2026-12-25T22:37:28+00:00",
+  "sourceUrl": "https://www.google.com/travel/flights?tfs=CBwQAhoiEgoyMDI3LTAxLTAxMgJDTWoHCAESA0dSVXIHCAESA01DT0ABSAFwAZgBAg&hl=pt-BR&gl=BR&curr=BRL",
+  "adults": 1,
+  "creditsUsed": 5,
+  "offers": [
+   {
+    "carriers": [
+     "CM"
+    ],
+    "price": {
+     "amount": 9178,
+     "currency": "BRL"
+    },
+    "slices": [
+     {
+      "flightNumbers": [
+       "CM 758",
+       "CM 805"
+      ],
+      "origin": "GRU",
+      "destination": "MCO",
+      "departure": "2027-01-01T01:40:00-03:00",
+      "arrival": "2027-01-01T11:00:00-05:00",
+      "arrivalDayOffset": 0,
+      "durationMin": 680,
+      "layovers": [
+       {
+        "airport": "PTY",
+        "minutes": 66
+       }
+      ],
+      "stops": 1
+     }
+    ],
+    "carryOnBags": 1,
+    "checkedBags": null
+   },
+   {
+    "carriers": [
+     "CM"
+    ],
+    "price": {
+     "amount": 9178,
+     "currency": "BRL"
+    },
+    "slices": [
+     {
+      "flightNumbers": [
+       "CM 702",
+       "CM 867"
+      ],
+      "origin": "GRU",
+      "destination": "MCO",
+      "departure": "2027-01-01T03:10:00-03:00",
+      "arrival": "2027-01-01T12:39:00-05:00",
+      "arrivalDayOffset": 0,
+      "durationMin": 689,
+      "layovers": [
+       {
+        "airport": "PTY",
+        "minutes": 68
+       }
+      ],
+      "stops": 1
+     }
+    ],
+    "carryOnBags": 1,
+    "checkedBags": null
+   },
+   {
+    "carriers": [
+     "CM"
+    ],
+    "price": {
+     "amount": 9178,
+     "currency": "BRL"
+    },
+    "slices": [
+     {
+      "flightNumbers": [
+       "CM 744",
+       "CM 478"
+      ],
+      "origin": "GRU",
+      "destination": "MCO",
+      "departure": "2027-01-01T04:50:00-03:00",
+      "arrival": "2027-01-01T15:35:00-05:00",
+      "arrivalDayOffset": 0,
+      "durationMin": 765,
+      "layovers": [
+       {
+        "airport": "PTY",
+        "minutes": 144
+       }
+      ],
+      "stops": 1
+     }
+    ],
+    "carryOnBags": 1,
+    "checkedBags": null
+   },
+   {
+    "carriers": [
+     "CM"
+    ],
+    "price": {
+     "amount": 9178,
+     "currency": "BRL"
+    },
+    "slices": [
+     {
+      "flightNumbers": [
+       "CM 700",
+       "CM 285"
+      ],
+      "origin": "GRU",
+      "destination": "MCO",
+      "departure": "2027-01-01T11:10:00-03:00",
+      "arrival": "2027-01-01T22:00:00-05:00",
+      "arrivalDayOffset": 0,
+      "durationMin": 770,
+      "layovers": [
+       {
+        "airport": "PTY",
+        "minutes": 149
+       }
+      ],
+      "stops": 1
+     }
+    ],
+    "carryOnBags": 1,
+    "checkedBags": null
+   }
+  ]
+ },
+ "voos-ida-e-volta-1.json": {
+  "state": "ok",
+  "priceScope": "round_trip_from",
+  "fetchedAt": "2026-12-25T22:38:44+00:00",
+  "sourceUrl": "https://www.google.com/travel/flights?tfs=CBwQAhoeEgoyMDI3LTAxLTAxagcIARIDR1JVcgcIARIDTUNPGh4SCjIwMjctMDEtMTVqBwgBEgNNQ09yBwgBEgNHUlVAAUgBcAGYAQE&hl=pt-BR&gl=BR&curr=BRL",
+  "adults": 1,
+  "creditsUsed": 5,
+  "offers": [
+   {
+    "carriers": [
+     "AV"
+    ],
+    "price": {
+     "amount": 5290,
+     "currency": "BRL"
+    },
+    "slices": [
+     {
+      "flightNumbers": [
+       "AV 160",
+       "AV 216"
+      ],
+      "origin": "GRU",
+      "destination": "MCO",
+      "departure": "2027-01-01T02:25:00-03:00",
+      "arrival": "2027-01-01T14:25:00-05:00",
+      "arrivalDayOffset": 0,
+      "durationMin": 840,
+      "layovers": [
+       {
+        "airport": "BOG",
+        "minutes": 225
+       }
+      ],
+      "stops": 1
+     }
+    ],
+    "carryOnBags": 1,
+    "checkedBags": null
+   },
+   {
+    "carriers": [
+     "AA"
+    ],
+    "price": {
+     "amount": 7065,
+     "currency": "BRL"
+    },
+    "slices": [
+     {
+      "flightNumbers": [
+       "AA 906",
+       "AA 3038"
+      ],
+      "origin": "GRU",
+      "destination": "MCO",
+      "departure": "2027-01-01T00:05:00-03:00",
+      "arrival": "2027-01-01T10:23:00-05:00",
+      "arrivalDayOffset": 0,
+      "durationMin": 738,
+      "layovers": [
+       {
+        "airport": "MIA",
+        "minutes": 139
+       }
+      ],
+      "stops": 1
+     }
+    ],
+    "carryOnBags": 1,
+    "checkedBags": null
+   },
+   {
+    "carriers": [
+     "LA"
+    ],
+    "price": {
+     "amount": 7686,
+     "currency": "BRL"
+    },
+    "slices": [
+     {
+      "flightNumbers": [
+       "LA 8186"
+      ],
+      "origin": "GRU",
+      "destination": "MCO",
+      "departure": "2027-01-01T11:55:00-03:00",
+      "arrival": "2027-01-01T18:45:00-05:00",
+      "arrivalDayOffset": 0,
+      "durationMin": 530,
+      "layovers": [],
+      "stops": 0
+     }
+    ],
+    "carryOnBags": 1,
+    "checkedBags": null
+   },
+   {
+    "carriers": [
+     "AV"
+    ],
+    "price": {
+     "amount": 5290,
+     "currency": "BRL"
+    },
+    "slices": [
+     {
+      "flightNumbers": [
+       "AV 184",
+       "AV 28"
+      ],
+      "origin": "GRU",
+      "destination": "MCO",
+      "departure": "2027-01-01T17:25:00-03:00",
+      "arrival": "2027-01-02T12:35:00-05:00",
+      "arrivalDayOffset": 1,
+      "durationMin": 1270,
+      "layovers": [
+       {
+        "airport": "BOG",
+        "minutes": 650
+       }
+      ],
+      "stops": 1
+     }
+    ],
+    "carryOnBags": 1,
+    "checkedBags": null
+   },
+   {
+    "carriers": [
+     "AV"
+    ],
+    "price": {
+     "amount": 5602,
+     "currency": "BRL"
+    },
+    "slices": [
+     {
+      "flightNumbers": [
+       "AV 86",
+       "AV 118"
+      ],
+      "origin": "GRU",
+      "destination": "MCO",
+      "departure": "2027-01-01T07:55:00-03:00",
+      "arrival": "2027-01-01T20:35:00-05:00",
+      "arrivalDayOffset": 0,
+      "durationMin": 880,
+      "layovers": [
+       {
+        "airport": "BOG",
+        "minutes": 265
+       }
+      ],
+      "stops": 1
+     }
+    ],
+    "carryOnBags": 1,
+    "checkedBags": null
+   },
+   {
+    "carriers": [
+     "AV"
+    ],
+    "price": {
+     "amount": 5943,
+     "currency": "BRL"
+    },
+    "slices": [
+     {
+      "flightNumbers": [
+       "AV 160",
+       "AV 28"
+      ],
+      "origin": "GRU",
+      "destination": "MCO",
+      "departure": "2027-01-01T02:25:00-03:00",
+      "arrival": "2027-01-01T12:35:00-05:00",
+      "arrivalDayOffset": 0,
+      "durationMin": 730,
+      "layovers": [
+       {
+        "airport": "BOG",
+        "minutes": 115
+       }
+      ],
+      "stops": 1
+     }
+    ],
+    "carryOnBags": 1,
+    "checkedBags": null
+   },
+   {
+    "carriers": [
+     "UA"
+    ],
+    "price": {
+     "amount": 7644,
+     "currency": "BRL"
+    },
+    "slices": [
+     {
+      "flightNumbers": [
+       "UA 844",
+       "UA 2280"
+      ],
+      "origin": "GRU",
+      "destination": "MCO",
+      "departure": "2027-01-01T21:30:00-03:00",
+      "arrival": "2027-01-02T10:56:00-05:00",
+      "arrivalDayOffset": 1,
+      "durationMin": 926,
+      "layovers": [
+       {
+        "airport": "ORD",
+        "minutes": 110
+       }
+      ],
+      "stops": 1
+     }
+    ],
+    "carryOnBags": 1,
+    "checkedBags": null
+   },
+   {
+    "carriers": [
+     "LA"
+    ],
+    "price": {
+     "amount": 7686,
+     "currency": "BRL"
+    },
+    "slices": [
+     {
+      "flightNumbers": [
+       "LA 8126"
+      ],
+      "origin": "GRU",
+      "destination": "MCO",
+      "departure": "2027-01-01T08:50:00-03:00",
+      "arrival": "2027-01-01T15:40:00-05:00",
+      "arrivalDayOffset": 0,
+      "durationMin": 530,
+      "layovers": [],
+      "stops": 0
+     }
+    ],
+    "carryOnBags": 1,
+    "checkedBags": null
+   },
+   {
+    "carriers": [
+     "CM"
+    ],
+    "price": {
+     "amount": 11419,
+     "currency": "BRL"
+    },
+    "slices": [
+     {
+      "flightNumbers": [
+       "CM 758",
+       "CM 805"
+      ],
+      "origin": "GRU",
+      "destination": "MCO",
+      "departure": "2027-01-01T01:40:00-03:00",
+      "arrival": "2027-01-01T11:00:00-05:00",
+      "arrivalDayOffset": 0,
+      "durationMin": 680,
+      "layovers": [
+       {
+        "airport": "PTY",
+        "minutes": 66
+       }
+      ],
+      "stops": 1
+     }
+    ],
+    "carryOnBags": 1,
+    "checkedBags": null
+   }
+  ]
+ },
+ "voos-ida-e-volta-2.json": {
+  "state": "ok",
+  "priceScope": "round_trip_total",
+  "fetchedAt": "2026-12-25T22:39:45+00:00",
+  "sourceUrl": "https://www.google.com/travel/flights?tfs=CBwQAhpkEgoyMDI3LTAxLTAxIh8KA0dSVRIKMjAyNy0wMS0wMRoDUFRZKgJDTTIDNzU4Ih8KA1BUWRIKMjAyNy0wMS0wMRoDTUNPKgJDTTIDODA1MgJDTWoHCAESA0dSVXIHCAESA01DTxoiEgoyMDI3LTAxLTE1MgJDTWoHCAESA01DT3IHCAESA0dSVUABSAFwAZgBAQ&hl=pt-BR&gl=BR&curr=BRL",
+  "adults": 1,
+  "creditsUsed": 5,
+  "offers": [
+   {
+    "carriers": [
+     "CM"
+    ],
+    "price": {
+     "amount": 11419,
+     "currency": "BRL"
+    },
+    "slices": [
+     {
+      "flightNumbers": [
+       "CM 758",
+       "CM 805"
+      ],
+      "origin": "GRU",
+      "destination": "MCO",
+      "departure": "2027-01-01T01:40:00-03:00",
+      "arrival": "2027-01-01T11:00:00-05:00",
+      "arrivalDayOffset": 0,
+      "durationMin": 680,
+      "layovers": [
+       {
+        "airport": "PTY",
+        "minutes": 66
+       }
+      ],
+      "stops": 1
+     },
+     {
+      "flightNumbers": [
+       "CM 868",
+       "CM 810"
+      ],
+      "origin": "MCO",
+      "destination": "GRU",
+      "departure": "2027-01-15T14:22:00-05:00",
+      "arrival": "2027-01-16T03:35:00-03:00",
+      "arrivalDayOffset": 1,
+      "durationMin": 673,
+      "layovers": [
+       {
+        "airport": "PTY",
+        "minutes": 44
+       }
+      ],
+      "stops": 1
+     }
+    ],
+    "carryOnBags": 1,
+    "checkedBags": null
+   },
+   {
+    "carriers": [
+     "CM"
+    ],
+    "price": {
+     "amount": 11902,
+     "currency": "BRL"
+    },
+    "slices": [
+     {
+      "flightNumbers": [
+       "CM 758",
+       "CM 805"
+      ],
+      "origin": "GRU",
+      "destination": "MCO",
+      "departure": "2027-01-01T01:40:00-03:00",
+      "arrival": "2027-01-01T11:00:00-05:00",
+      "arrivalDayOffset": 0,
+      "durationMin": 680,
+      "layovers": [
+       {
+        "airport": "PTY",
+        "minutes": 66
+       }
+      ],
+      "stops": 1
+     },
+     {
+      "flightNumbers": [
+       "CM 435",
+       "CM 701"
+      ],
+      "origin": "MCO",
+      "destination": "GRU",
+      "departure": "2027-01-15T07:06:00-05:00",
+      "arrival": "2027-01-15T20:50:00-03:00",
+      "arrivalDayOffset": 0,
+      "durationMin": 704,
+      "layovers": [
+       {
+        "airport": "PTY",
+        "minutes": 81
+       }
+      ],
+      "stops": 1
+     }
+    ],
+    "carryOnBags": 1,
+    "checkedBags": null
+   }
+  ]
+ },
+ "voos-volta-avulsa.json": {
+  "state": "ok",
+  "priceScope": "one_way_total",
+  "fetchedAt": "2026-12-25T22:39:41+00:00",
+  "sourceUrl": "https://www.google.com/travel/flights?tfs=CBwQAhoiEgoyMDI3LTAxLTE1MgJDTWoHCAESA01DT3IHCAESA0dSVUABSAFwAZgBAg&hl=pt-BR&gl=BR&curr=BRL",
+  "adults": 1,
+  "creditsUsed": 5,
+  "offers": [
+   {
+    "carriers": [
+     "CM"
+    ],
+    "price": {
+     "amount": 3117,
+     "currency": "BRL"
+    },
+    "slices": [
+     {
+      "flightNumbers": [
+       "CM 435",
+       "CM 800"
+      ],
+      "origin": "MCO",
+      "destination": "GRU",
+      "departure": "2027-01-15T07:06:00-05:00",
+      "arrival": "2027-01-16T00:15:00-03:00",
+      "arrivalDayOffset": 1,
+      "durationMin": 909,
+      "layovers": [
+       {
+        "airport": "PTY",
+        "minutes": 284
+       }
+      ],
+      "stops": 1
+     }
+    ],
+    "carryOnBags": 1,
+    "checkedBags": null
+   },
+   {
+    "carriers": [
+     "CM"
+    ],
+    "price": {
+     "amount": 3117,
+     "currency": "BRL"
+    },
+    "slices": [
+     {
+      "flightNumbers": [
+       "CM 868",
+       "CM 810"
+      ],
+      "origin": "MCO",
+      "destination": "GRU",
+      "departure": "2027-01-15T14:22:00-05:00",
+      "arrival": "2027-01-16T03:35:00-03:00",
+      "arrivalDayOffset": 1,
+      "durationMin": 673,
+      "layovers": [
+       {
+        "airport": "PTY",
+        "minutes": 44
+       }
+      ],
+      "stops": 1
+     }
+    ],
+    "carryOnBags": 1,
+    "checkedBags": null
+   },
+   {
+    "carriers": [
+     "CM"
+    ],
+    "price": {
+     "amount": 3761,
+     "currency": "BRL"
+    },
+    "slices": [
+     {
+      "flightNumbers": [
+       "CM 239",
+       "CM 800"
+      ],
+      "origin": "MCO",
+      "destination": "GRU",
+      "departure": "2027-01-15T10:54:00-05:00",
+      "arrival": "2027-01-16T00:15:00-03:00",
+      "arrivalDayOffset": 1,
+      "durationMin": 681,
+      "layovers": [
+       {
+        "airport": "PTY",
+        "minutes": 55
+       }
+      ],
+      "stops": 1
+     }
+    ],
+    "carryOnBags": 1,
+    "checkedBags": null
+   },
+   {
+    "carriers": [
+     "CM"
+    ],
+    "price": {
+     "amount": 3761,
+     "currency": "BRL"
+    },
+    "slices": [
+     {
+      "flightNumbers": [
+       "CM 445",
+       "CM 759"
+      ],
+      "origin": "MCO",
+      "destination": "GRU",
+      "departure": "2027-01-15T16:57:00-05:00",
+      "arrival": "2027-01-16T06:30:00-03:00",
+      "arrivalDayOffset": 1,
+      "durationMin": 693,
+      "layovers": [
+       {
+        "airport": "PTY",
+        "minutes": 56
+       }
+      ],
+      "stops": 1
+     }
+    ],
+    "carryOnBags": 1,
+    "checkedBags": null
+   }
+  ]
+ },
+ "voos-2-adultos.json": {
+  "state": "ok",
+  "priceScope": "one_way_total",
+  "fetchedAt": "2026-12-25T22:43:19+00:00",
+  "sourceUrl": "https://www.google.com/travel/flights?tfs=CBwQAhoiEgoyMDI3LTAxLTAxMgJDTWoHCAESA0dSVXIHCAESA01DT0ABQAFIAXABmAEC&hl=pt-BR&gl=BR&curr=BRL",
+  "adults": 2,
+  "creditsUsed": 5,
+  "offers": [
+   {
+    "carriers": [
+     "CM"
+    ],
+    "price": {
+     "amount": 9177.5,
+     "currency": "BRL"
+    },
+    "slices": [
+     {
+      "flightNumbers": [
+       "CM 758",
+       "CM 805"
+      ],
+      "origin": "GRU",
+      "destination": "MCO",
+      "departure": "2027-01-01T01:40:00-03:00",
+      "arrival": "2027-01-01T11:00:00-05:00",
+      "arrivalDayOffset": 0,
+      "durationMin": 680,
+      "layovers": [
+       {
+        "airport": "PTY",
+        "minutes": 66
+       }
+      ],
+      "stops": 1
+     }
+    ],
+    "carryOnBags": 1,
+    "checkedBags": null
+   },
+   {
+    "carriers": [
+     "CM"
+    ],
+    "price": {
+     "amount": 9177.5,
+     "currency": "BRL"
+    },
+    "slices": [
+     {
+      "flightNumbers": [
+       "CM 702",
+       "CM 867"
+      ],
+      "origin": "GRU",
+      "destination": "MCO",
+      "departure": "2027-01-01T03:10:00-03:00",
+      "arrival": "2027-01-01T12:39:00-05:00",
+      "arrivalDayOffset": 0,
+      "durationMin": 689,
+      "layovers": [
+       {
+        "airport": "PTY",
+        "minutes": 68
+       }
+      ],
+      "stops": 1
+     }
+    ],
+    "carryOnBags": 1,
+    "checkedBags": null
+   }
+  ]
+ },
+ "voos-vazio.json": {
+  "state": "no_flights",
+  "priceScope": "one_way_total",
+  "fetchedAt": "2026-12-25T22:37:51+00:00",
+  "sourceUrl": "https://www.google.com/travel/flights?tfs=CBwQAhoiEgoyMDI3LTAxLTExMgJDTWoHCAESA0NHSHIHCAESA1NEVUABSAFwAZgBAg&hl=pt-BR&gl=BR&curr=BRL",
+  "adults": 1,
+  "creditsUsed": 5,
+  "offers": []
+ },
+ "voos-erro.json": {
+  "state": "error",
+  "code": "invalid_option",
+  "offers": []
+ },
+ "comparacao": {
+  "ida": "voos-so-ida.json",
+  "volta": "voos-volta-avulsa.json",
+  "idaEVolta": "voos-ida-e-volta-2.json",
+  "independentLegs": 12295,
+  "roundTrip": 11419,
+  "menor": "roundTrip",
+  "diferenca": 876
+ }
+}

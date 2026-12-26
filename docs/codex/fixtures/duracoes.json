@@ -1,0 +1,112 @@
+[
+ {
+  "caso": "noturno para a Europa, inverno",
+  "origem": "GRU",
+  "fuso_origem": "America/Sao_Paulo",
+  "partida_local": "2027-01-15T22:05",
+  "destino": "LIS",
+  "fuso_destino": "Europe/Lisbon",
+  "chegada_local": "2027-01-16T11:30",
+  "dias_a_mais": 1,
+  "duracao_min": 625
+ },
+ {
+  "caso": "mesma rota no horário de verão europeu",
+  "origem": "GRU",
+  "fuso_origem": "America/Sao_Paulo",
+  "partida_local": "2027-07-15T22:05",
+  "destino": "LIS",
+  "fuso_destino": "Europe/Lisbon",
+  "chegada_local": "2027-07-16T12:30",
+  "dias_a_mais": 1,
+  "duracao_min": 625
+ },
+ {
+  "caso": "dentro do mesmo fuso",
+  "origem": "CGH",
+  "fuso_origem": "America/Sao_Paulo",
+  "partida_local": "2027-03-10T08:00",
+  "destino": "SDU",
+  "fuso_destino": "America/Sao_Paulo",
+  "chegada_local": "2027-03-10T09:00",
+  "dias_a_mais": 0,
+  "duracao_min": 60
+ },
+ {
+  "caso": "fusos diferentes dentro do Brasil",
+  "origem": "MAO",
+  "fuso_origem": "America/Manaus",
+  "partida_local": "2027-03-10T14:20",
+  "destino": "GRU",
+  "fuso_destino": "America/Sao_Paulo",
+  "chegada_local": "2027-03-10T19:15",
+  "dias_a_mais": 0,
+  "duracao_min": 235
+ },
+ {
+  "caso": "véspera da mudança de horário nos EUA",
+  "origem": "GRU",
+  "fuso_origem": "America/Sao_Paulo",
+  "partida_local": "2027-03-13T10:00",
+  "destino": "MIA",
+  "fuso_destino": "America/New_York",
+  "chegada_local": "2027-03-13T16:30",
+  "dias_a_mais": 0,
+  "duracao_min": 510
+ },
+ {
+  "caso": "dia da mudança de horário nos EUA",
+  "origem": "GRU",
+  "fuso_origem": "America/Sao_Paulo",
+  "partida_local": "2027-03-14T10:00",
+  "destino": "MIA",
+  "fuso_destino": "America/New_York",
+  "chegada_local": "2027-03-14T17:30",
+  "dias_a_mais": 0,
+  "duracao_min": 510
+ },
+ {
+  "caso": "chega no dia anterior (linha de data)",
+  "origem": "AKL",
+  "fuso_origem": "Pacific/Auckland",
+  "partida_local": "2027-01-10T08:00",
+  "destino": "HNL",
+  "fuso_destino": "Pacific/Honolulu",
+  "chegada_local": "2027-01-09T17:45",
+  "dias_a_mais": -1,
+  "duracao_min": 525
+ },
+ {
+  "caso": "fuso com meia hora",
+  "origem": "DEL",
+  "fuso_origem": "Asia/Kolkata",
+  "partida_local": "2027-02-01T02:30",
+  "destino": "LHR",
+  "fuso_destino": "Europe/London",
+  "chegada_local": "2027-02-01T06:30",
+  "dias_a_mais": 0,
+  "duracao_min": 570
+ },
+ {
+  "caso": "vira o ano bissexto",
+  "origem": "GRU",
+  "fuso_origem": "America/Sao_Paulo",
+  "partida_local": "2028-02-28T23:30",
+  "destino": "LIS",
+  "fuso_destino": "Europe/Lisbon",
+  "chegada_local": "2028-02-29T12:30",
+  "dias_a_mais": 1,
+  "duracao_min": 600
+ },
+ {
+  "caso": "aeroporto sem fuso conhecido",
+  "origem": "GRU",
+  "fuso_origem": "America/Sao_Paulo",
+  "partida_local": "2027-01-15T22:05",
+  "destino": "XXX",
+  "fuso_destino": null,
+  "chegada_local": "2027-01-16T11:30",
+  "dias_a_mais": 1,
+  "duracao_min": null
+ }
+]

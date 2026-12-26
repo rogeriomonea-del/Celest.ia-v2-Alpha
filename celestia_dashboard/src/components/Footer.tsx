@@ -1,3 +1,6 @@
+/** Where the privacy policy (privacidade.html) is served; see vercel.json and vite.config.ts. */
+export const PRIVACY_URL = '/privacidade'
+
 export function Footer() {
   return (
     <footer className="mt-16 border-t border-slate-200 bg-white">
@@ -5,15 +8,12 @@ export function Footer() {
         <p>
           © {new Date().getFullYear()} celest.ia · Compare voos com inteligência.
         </p>
-        <nav className="flex gap-6" aria-label="Rodapé">
-          <a href="#" className="transition-colors hover:text-slate-900">
-            Sobre
-          </a>
-          <a href="#" className="transition-colors hover:text-slate-900">
-            Ajuda
-          </a>
-          <a href="#" className="transition-colors hover:text-slate-900">
-            Privacidade
+        <nav aria-label="Rodapé">
+          <a
+            href={PRIVACY_URL}
+            className="rounded transition-colors hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+          >
+            Política de Privacidade
           </a>
         </nav>
       </div>

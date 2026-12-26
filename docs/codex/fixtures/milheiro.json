@@ -1,0 +1,134 @@
+{
+ "fonte": "método do dono (valor do milheiro); por passageiro, em BRL",
+ "casos": [
+  {
+   "id": "G1",
+   "descricao": "acima do piso",
+   "entrada": {
+    "milhas": 60000,
+    "taxas": 180,
+    "dinheiro": 3500,
+    "piso": 22
+   },
+   "esperado": {
+    "referencia": 3500,
+    "valor_milheiro": 55.3333,
+    "ganho": 2000.0,
+    "veredito": "resgatar",
+    "avisos": 0
+   }
+  },
+  {
+   "id": "G2",
+   "descricao": "abaixo do piso",
+   "entrada": {
+    "milhas": 95071,
+    "taxas": 196,
+    "dinheiro": 2449,
+    "piso": 34
+   },
+   "esperado": {
+    "referencia": 2449,
+    "valor_milheiro": 23.6981,
+    "ganho": -979.41,
+    "veredito": "pagar em dinheiro",
+    "avisos": 0
+   }
+  },
+  {
+   "id": "G3",
+   "descricao": "bagagem, flexibilidade e milhas não acumuladas",
+   "entrada": {
+    "milhas": 120000,
+    "taxas": 310,
+    "dinheiro": 6480,
+    "piso": 24.5,
+    "cabine_resgate": "business",
+    "cabine_dinheiro": "business",
+    "malas_resgate": 2,
+    "malas_dinheiro": 0,
+    "preco_mala": 180,
+    "resgate_reembolsavel": true,
+    "dinheiro_reembolsavel": false,
+    "valor_flexibilidade": 250,
+    "milhas_acumuladas": 9600
+   },
+   "esperado": {
+    "referencia": 6854.8,
+    "valor_milheiro": 54.54,
+    "ganho": 3604.8,
+    "veredito": "resgatar",
+    "avisos": 0
+   }
+  },
+  {
+   "id": "G4",
+   "descricao": "dentro da faixa de 2%",
+   "entrada": {
+    "milhas": 100000,
+    "taxas": 200,
+    "dinheiro": 2640,
+    "piso": 24.5
+   },
+   "esperado": {
+    "referencia": 2640,
+    "valor_milheiro": 24.4,
+    "ganho": -10.0,
+    "veredito": "indiferente",
+    "avisos": 0
+   }
+  },
+  {
+   "id": "G5",
+   "descricao": "cabines diferentes",
+   "entrada": {
+    "milhas": 80000,
+    "taxas": 300,
+    "dinheiro": 3000,
+    "piso": 24.5,
+    "cabine_resgate": "business",
+    "cabine_dinheiro": "economy"
+   },
+   "esperado": {
+    "erro": "cabines_nao_comparaveis"
+   }
+  },
+  {
+   "id": "G6",
+   "descricao": "taxas maiores que a passagem",
+   "entrada": {
+    "milhas": 20000,
+    "taxas": 900,
+    "dinheiro": 850,
+    "piso": 22
+   },
+   "esperado": {
+    "referencia": 850,
+    "valor_milheiro": -2.5,
+    "ganho": -490.0,
+    "veredito": "pagar em dinheiro",
+    "avisos": 2
+   }
+  },
+  {
+   "id": "G7",
+   "descricao": "milhas não acumuladas",
+   "entrada": {
+    "milhas": 120000,
+    "taxas": 310,
+    "dinheiro": 6480,
+    "piso": 24.5,
+    "cabine_resgate": "business",
+    "cabine_dinheiro": "business",
+    "milhas_acumuladas": 9600
+   },
+   "esperado": {
+    "referencia": 6244.8,
+    "valor_milheiro": 49.4567,
+    "ganho": 2994.8,
+    "veredito": "resgatar",
+    "avisos": 0
+   }
+  }
+ ]
+}
