@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "celestia-engine"
 version = "1.0.0"
-description = "Motor de pesquisa multi-agente do celest.ia (não usado pelo site; desligado por padrão)"
+description = "Motor privado de pesquisa do Celest.ia"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
@@ -13,6 +13,7 @@ dependencies = [
     "pydantic==2.14.3",
     "httpx==0.28.1",
     "uvicorn==0.54.0",
+    "tzdata==2025.2",
 ]
 
 [project.optional-dependencies]

@@ -1,0 +1,4 @@
+# Contexto do motor. O site usa um contexto independente no Coolify.
+**
+!engine/requirements.txt
+!engine/celestia_engine/**/*.py

@@ -1,8 +1,8 @@
 /**
- * HTTP contract between the browser app (src/) and the serverless API (api/).
+ * HTTP contract between the browser app (src/) and the HTTP API (api/).
  * Imported by both sides. Runtime imports in this file must stay
  * package-only or use explicit `.js` extensions: the API runs as native ESM
- * on Vercel, where extensionless relative imports fail at runtime.
+ * in the Node server.
  */
 import { z } from 'zod'
 import type { Airport, Flight } from '../types'

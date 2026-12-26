@@ -9,3 +9,5 @@ dist/
 .esm-check/
 coverage/
 *.tsbuildinfo
+
+dist-server/

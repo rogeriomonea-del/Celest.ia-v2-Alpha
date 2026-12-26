@@ -13,11 +13,15 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
+import signal
 from dataclasses import asdict
 from datetime import date
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 from .agents.orchestrator import Orchestrator
-from .config import load_settings
+from .config import Settings, load_settings
 from .models import Cabin, SearchReport, SearchRequest
 from .routes import RouteCatalog
 
@@ -105,6 +109,23 @@ def _report_to_json(report: SearchReport) -> str:
     return json.dumps(asdict(report), default=default, ensure_ascii=False, indent=2)
 
 
+def _prepare_volume(settings: Settings, root: Path = Path("/dados")) -> None:
+    """Recusa um disco efêmero ou somente leitura antes de abrir a porta da imagem."""
+    if not settings.mock_mode and not os.path.ismount(root):
+        raise RuntimeError("Monte o volume persistente do motor em /dados.")
+    try:
+        with NamedTemporaryFile(dir=root) as probe:
+            probe.write(b"ok")
+            probe.flush()
+            os.fsync(probe.fileno())
+    except OSError as error:
+        raise RuntimeError("O usuário do motor não consegue gravar em /dados.") from error
+    # Nenhuma configuração herdada deve desviar cotas ou CSV para fora do volume.
+    settings.history_dir = str(root)
+    settings.mesh_csv = str(root / "routes_live.csv")
+    settings.strategy_csv = str(root / "strategy_performance.csv")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="celestia_engine")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -156,6 +177,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8000)
+    serve.add_argument("--vps", action="store_true", help="valida o volume do contêiner em /dados")
 
     mesh = sub.add_parser("mesh", help="atualiza a malha viva via Lyov (RPL/DECEA)")
     mesh.add_argument(
@@ -317,18 +339,22 @@ def main(argv: list[str] | None = None) -> int:
         from .api import create_app
 
         settings = load_settings()
-        # progresso dos agentes ao vivo no terminal — sem isso uma busca real
-        # (que pode levar minutos) parece travada
-        settings.verbose = True
-        mode = "MOCK (demo)" if settings.mock_mode else "REAL"
-        print(f"celest.ia API [{mode}] em http://{args.host}:{args.port}/api")
-        print("o site (npm run dev) já aponta para cá via proxy /api")
-        if not settings.mock_mode:
-            print(
-                "atenção: busca REAL leva minutos (scraping). O progresso dos "
-                "agentes aparece aqui neste terminal."
+        if args.vps:
+            if settings.mock_mode and os.getenv("APP_ENV") != "test":
+                parser.error("Na imagem, CELESTIA_MOCK só é permitido com APP_ENV=test.")
+            _prepare_volume(settings)
+        settings.verbose = not args.vps
+        # O Uvicorn restaura e reenvia o SIGTERM depois de concluir o encerramento.
+        # Nessa segunda entrega, preserve o código de saída normal do processo.
+        previous = signal.signal(signal.SIGTERM, lambda *_: None)
+        try:
+            uvicorn.run(
+                create_app(settings), host=args.host, port=args.port, workers=1,
+                log_level="info", access_log=not args.vps, proxy_headers=False,
+                timeout_graceful_shutdown=10,
             )
-        uvicorn.run(create_app(settings), host=args.host, port=args.port, log_level="info")
+        finally:
+            signal.signal(signal.SIGTERM, previous)
         return 0
 
     if args.command == "scripts":

@@ -8,9 +8,10 @@ import os
 import re
 import secrets
 import sqlite3
+from collections.abc import Awaitable, Callable
 from contextlib import closing
 from dataclasses import dataclass, field
-from datetime import date, datetime, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 from time import monotonic
 from urllib.parse import urlsplit
@@ -63,41 +64,64 @@ class _Job:
     expires: float = math.inf
 
 
-def _reserve(settings: Settings, owner: str) -> None:
-    day = _today().isoformat()
+def _quota(settings: Settings, owner: str, *, reserve: bool) -> dict:
+    today = _today()
+    day = today.isoformat()
     try:
-        limit = int(os.getenv("ENGINE_DAILY_QUOTA", "6"))
+        limit = max(0, int(os.getenv("ENGINE_DAILY_QUOTA", "6")))
         path = Path(settings.history_dir) / "references.sqlite3"
         path.parent.mkdir(parents=True, exist_ok=True)
         with closing(sqlite3.connect(path, timeout=0.1)) as db, db:
             db.execute("CREATE TABLE IF NOT EXISTS quota (day TEXT, owner TEXT, used INTEGER, "
                        "PRIMARY KEY (day, owner))")
-            db.execute("DELETE FROM quota WHERE day < ?", (day,))
-            if limit <= 0 or not db.execute(
-                "INSERT INTO quota VALUES (?, ?, 1) ON CONFLICT(day, owner) "
-                "DO UPDATE SET used = used + 1 WHERE used < ?", (day, owner, limit)
-            ).rowcount:
-                raise HTTPException(429, "Cota diária atingida")
+            db.execute("DELETE FROM quota WHERE day < ?", ((today - timedelta(days=30)).isoformat(),))
+            if reserve:
+                if limit <= 0 or not db.execute(
+                    "INSERT INTO quota VALUES (?, ?, 1) ON CONFLICT(day, owner) "
+                    "DO UPDATE SET used = used + 1 WHERE used < ?", (day, owner, limit)
+                ).rowcount:
+                    raise HTTPException(429, "Cota diária atingida")
+            row = db.execute("SELECT used FROM quota WHERE day=? AND owner=?", (day, owner)).fetchone()
+        reset = datetime.combine(today + timedelta(days=1), time.min, ZoneInfo("America/Sao_Paulo"))
+        return {"used": row[0] if row else 0, "limit": limit, "resetsAt": reset.isoformat()}
     except (OSError, sqlite3.Error, ValueError, OverflowError):
         raise HTTPException(503, "Cota indisponível") from None
 
 
-def _sources(settings: Settings, cabin: Cabin) -> tuple[list[str], list[str]]:
+def source_status(settings: Settings) -> list[dict[str, str]]:
+    """Somente fontes autorizadas, sem nomes de chaves ou detalhes das credenciais."""
+    if settings.mock_mode:
+        return []
     enabled = {s.strip().lower() for s in os.getenv("ENGINE_SOURCES", "").split(",")}
+    firecrawl_ready = (settings.firecrawl_api_key.strip() and settings.firecrawl_credits_per_day > 0
+                       and settings.firecrawl_credits_per_search > 0
+                       and "firecrawl_scrape" in {s.strip() for s in settings.scrape_strategies.split(",")})
+    states = []
+    for site in ("skyscanner", "google_flights", "booking", *_SITES):
+        if site not in enabled:
+            continue
+        ready = settings.skyscanner_api_key.strip() if site == "skyscanner" else firecrawl_ready
+        state = "available" if ready else "unavailable"
+        if ready and site != "skyscanner":
+            try:
+                check_pause(site)
+            except Blocked:
+                state = "paused"
+        states.append({"source": site, "state": state})
+    return states
+
+
+def _sources(settings: Settings, cabin: Cabin) -> tuple[list[str], list[str]]:
     available, blocked = [], []
-    if "skyscanner" in enabled and settings.skyscanner_api_key.strip() and cabin == Cabin.ECONOMY:
-        available.append("skyscanner")
-    if (settings.firecrawl_api_key.strip() and settings.firecrawl_credits_per_day > 0
-            and settings.firecrawl_credits_per_search > 0
-            and "firecrawl_scrape" in {s.strip() for s in settings.scrape_strategies.split(",")}):
-        for site in ("google_flights", *_SITES):
-            if site in enabled:
-                try:
-                    check_pause(site)
-                    available.append(site)
-                except Blocked:
-                    blocked.append(site)
-    if settings.mock_mode or not available:
+    for item in source_status(settings):
+        site = item["source"]
+        if site == "booking" or (site == "skyscanner" and cabin != Cabin.ECONOMY):
+            continue
+        if item["state"] == "available":
+            available.append(site)
+        elif item["state"] == "paused":
+            blocked.append(site)
+    if not available:
         raise HTTPException(503, "Nenhuma fonte disponível para esta busca")
     return available, blocked
 
@@ -173,6 +197,9 @@ async def _run(job: _Job, settings: Settings, body: ReferenceRequest, sources: l
 
     job.status = "running"
     try:
+        if settings.mock_mode:
+            job.status = "done"
+            return
         with search_usage():
             results = await asyncio.wait_for(
                 asyncio.gather(*(collect(site) for site in sources)), timeout=_TIMEOUT
@@ -203,9 +230,16 @@ async def _run_live(job: _Job, settings: Settings):
         job.expires = monotonic() + _TTL
 
 
-def install_reference_jobs(app: FastAPI) -> None:
+def install_reference_jobs(app: FastAPI, *, allow_mock: bool = False) -> Callable[[], Awaitable[None]]:
     """A autenticação Bearer é feita pelo middleware do motor antes destas rotas."""
     jobs: dict[str, _Job] = {}
+
+    async def shutdown() -> None:
+        active = [j.task for j in jobs.values() if j.task and not j.task.done()]
+        for task in active:
+            task.cancel()
+        await asyncio.gather(*active, return_exceptions=True)
+        jobs.clear()
 
     def owner(request: Request) -> str:
         ids = request.headers.getlist("X-Celestia-User")
@@ -231,16 +265,21 @@ def install_reference_jobs(app: FastAPI) -> None:
             j.owner == user for j in active
         ):
             raise HTTPException(429, "Aguarde a busca em curso", headers={"Retry-After": "5"})
-        _reserve(settings, user)
+        _quota(settings, user, reserve=True)
         key = secrets.token_urlsafe(24)
         jobs[key] = job
         return key
+
+    @app.get("/api/quota")
+    async def quota(request: Request):
+        return _quota(app.state.settings, owner(request), reserve=False)
 
     @app.post(_PATH, status_code=202)
     async def create(request: Request, body: ReferenceRequest):
         user = owner(request)
         settings = app.state.settings
-        sources, blocked = _sources(settings, body.cabin)
+        # O modo de teste exercita a cota sem chamar fornecedores nem simular preços.
+        sources, blocked = ([], []) if settings.mock_mode and allow_mock else _sources(settings, body.cabin)
         job = _Job(user, blocked=blocked)
         key = reserve(user, settings, job)
         job.task = asyncio.create_task(_run(job, settings, body, sources))
@@ -280,3 +319,5 @@ def install_reference_jobs(app: FastAPI) -> None:
             job.status = "cancelled"
             job.expires = monotonic() + _TTL
         return Response(status_code=204)
+
+    return shutdown

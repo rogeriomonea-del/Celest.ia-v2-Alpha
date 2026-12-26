@@ -1,48 +1,40 @@
 /// <reference types="vitest" />
 import { fileURLToPath } from 'node:url'
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type Plugin, type PreviewServer, type ViteDevServer } from 'vite'
 import react from '@vitejs/plugin-react'
 
-/**
- * Static pages built as extra Vite inputs and the clean URL each is served at.
- * On Vercel the rewrite lives in vercel.json; this plugin does the same for
- * `vite` (dev) and `vite preview`, so the footer link works everywhere.
- */
-const STATIC_PAGES: Record<string, string> = {
-  '/privacidade': '/privacidade.html',
+import { routeRequest, STATIC_PAGES } from './server/router.js'
+
+/** O Vite carrega as rotas no processo Node, sem enviá-las ao bundle do navegador. */
+function mountRoutes(server: ViteDevServer | PreviewServer) {
+  const keys = [
+    'DUFFEL_ACCESS_TOKEN', 'SEATS_AERO_API_KEY', 'VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY',
+    'ENGINE_URL', 'ENGINE_API_KEY', 'ENGINE_USER_HMAC_KEY',
+  ]
+  const env = loadEnv(server.config.mode, server.config.envDir, keys)
+  for (const key of keys) {
+    if (env[key]) process.env[key] ??= env[key]
+  }
+  server.middlewares.use((req, res, next) => {
+    routeRequest(req, res, (path, query) => {
+      if (Object.hasOwn(STATIC_PAGES, path)) req.url = STATIC_PAGES[path] + query
+      next()
+    }).catch(next)
+  })
 }
 
-function cleanUrls(): Plugin {
-  const rewrite = (req: { url?: string }) => {
-    if (!req.url) return
-    const end = req.url.search(/[?#]/)
-    const path = end === -1 ? req.url : req.url.slice(0, end)
-    const page = STATIC_PAGES[path]
-    if (page) req.url = page + (end === -1 ? '' : req.url.slice(end))
-  }
-  return {
-    name: 'celestia:clean-urls',
-    configureServer(server) {
-      server.middlewares.use((req, _res, next) => {
-        rewrite(req)
-        next()
-      })
-    },
-    configurePreviewServer(server) {
-      server.middlewares.use((req, _res, next) => {
-        rewrite(req)
-        next()
-      })
-    },
-  }
+const routes: Plugin = {
+  name: 'celestia:routes',
+  configureServer: mountRoutes,
+  configurePreviewServer: mountRoutes,
 }
 
 const page = (file: string) => fileURLToPath(new URL(file, import.meta.url))
 
 export default defineConfig({
-  plugins: [react(), cleanUrls()],
+  plugins: [react(), routes],
   server: {
-    host: true,
+    host: '127.0.0.1',
   },
   build: {
     outDir: 'dist',

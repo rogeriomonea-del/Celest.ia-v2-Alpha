@@ -1,4 +1,4 @@
-/** Where the privacy policy (privacidade.html) is served; see vercel.json and vite.config.ts. */
+/** Where the privacy policy (privacidade.html) is served; see server/router.ts. */
 export const PRIVACY_URL = '/privacidade'
 
 export function Footer() {

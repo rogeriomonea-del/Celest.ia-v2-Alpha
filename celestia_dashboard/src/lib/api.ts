@@ -47,7 +47,7 @@ async function request<T>(url: string, init: RequestInit): Promise<T> {
     body = await response.json()
   } catch (err) {
     if (isAbort(err)) throw err
-    // e.g. plain `vite` without `vercel dev` answers /api with an HTML 404.
+    // The reverse proxy can return HTML when the site is unavailable.
     throw new ApiError('internal', UNREACHABLE_MESSAGE, response.status)
   }
   if (!response.ok) {

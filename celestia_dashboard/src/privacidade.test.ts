@@ -8,11 +8,10 @@ const read = (file: string) => readFileSync(new URL(file, PROJECT_ROOT), 'utf8')
 describe('privacidade.html', () => {
   const html = read('privacidade.html')
 
-  it('is served at the URL the footer links to by both Vercel projects (dashboard root and repo root)', () => {
-    for (const file of ['vercel.json', '../vercel.json']) {
-      const vercel = JSON.parse(read(file)) as { rewrites?: { source: string; destination: string }[] }
-      expect(vercel.rewrites, file).toContainEqual({ source: PRIVACY_URL, destination: '/privacidade.html' })
-    }
+  it('serves the page at the same path used by the footer and the site router', async () => {
+    const { STATIC_PAGES } = await import('../server/router')
+    expect(STATIC_PAGES[PRIVACY_URL]).toBe('/privacidade.html')
+    expect(html).not.toMatch(/fonts\.(googleapis|gstatic)|Google Fonts|Vercel/i)
   })
 
   it('is a pt-BR page with a last-updated date and a clearly marked contact placeholder', () => {
@@ -31,8 +30,8 @@ describe('privacidade.html', () => {
       'Skyscanner',
       'eDreams',
       'seats.aero',
-      'Vercel',
-      'Google Fonts',
+      'Hostinger',
+      'Booking.com',
       'localStorage',
       'sessionStorage',
       'celestia:miles',

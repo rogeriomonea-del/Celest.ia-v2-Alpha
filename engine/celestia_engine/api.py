@@ -6,7 +6,8 @@ API web que o front-end (``celestia_dashboard``) consome:
     POST /api/jobs/references — referências de um adulto na ida, sob cota
     POST /api/search    — busca completa; devolve voos + estratégias de compra
     GET  /api/scripts   — playbooks do Firecrawl Interact registrados
-    GET  /api/status    — integrações ativas nesta instalação
+    GET  /api/status    — estado das fontes autorizadas
+    GET  /api/quota     — cota diária de uma pessoa
     GET  /api/health    — liveness (para monitoração/load balancer)
 
 Como rodar (na raiz do projeto, com o ``.env`` preenchido):
@@ -14,7 +15,8 @@ Como rodar (na raiz do projeto, com o ``.env`` preenchido):
     python -m celestia_engine serve            # http://127.0.0.1:8000
     CELESTIA_MOCK=1 python -m celestia_engine serve   # demo offline
 
-Em modo real, as rotas, exceto a saúde, exigem Bearer ENGINE_API_KEY.
+As rotas, exceto a saúde, exigem Bearer ENGINE_API_KEY quando configurada.
+Sem chave só funciona o modo simulado.
 O site usa sua função de servidor /api/engine/references como intermediária.
 """
 
@@ -23,6 +25,7 @@ from __future__ import annotations
 import hmac
 import os
 import re
+from contextlib import asynccontextmanager
 from datetime import date, timezone
 
 from fastapi import FastAPI, HTTPException, Request
@@ -33,7 +36,7 @@ from .agents.orchestrator import Orchestrator
 from .airlines import airline_name, booking_url_for, google_flights_url
 from .storage import load_discovered
 from .config import Settings, load_settings
-from .reference_jobs import install_reference_jobs
+from .reference_jobs import install_reference_jobs, source_status
 from .models import (
     Cabin,
     FareQuote,
@@ -325,7 +328,15 @@ def _report_json(report: SearchReport, settings: Settings) -> dict:
 
 # ------------------------------------------------------------------------ app
 def create_app(settings: Settings | None = None) -> FastAPI:
-    app = FastAPI(title="celest.ia API", version="1.0")
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        try:
+            yield
+        finally:
+            await shutdown_jobs()
+
+    app = FastAPI(title="celest.ia API", version="1.0", lifespan=lifespan,
+                  docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings or load_settings()
 
     secret = os.environ.get("ENGINE_API_KEY", "").strip()
@@ -333,15 +344,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.middleware("http")
     async def authenticate(request: Request, call_next):
         # Nunca confie no endereço de origem atrás do proxy do VPS.
-        if not app.state.settings.mock_mode and request.url.path != "/api/health":
-            token = request.headers.get("authorization", "").encode()
-            if not secret or not hmac.compare_digest(token, f"Bearer {secret}".encode()):
-                return JSONResponse({"detail": "Acesso restrito"}, status_code=401)
+        if (secret or not app.state.settings.mock_mode) and request.scope["path"] != "/api/health":
+            tokens = request.headers.getlist("authorization")
+            if (not secret or len(tokens) != 1
+                    or not hmac.compare_digest(tokens[0].encode(), f"Bearer {secret}".encode())):
+                return JSONResponse({"detail": "Acesso restrito"}, status_code=401,
+                                    headers={"Cache-Control": "no-store"})
         response = await call_next(request)
         response.headers["Cache-Control"] = "no-store"
         return response
 
-    install_reference_jobs(app)
+    shutdown_jobs = install_reference_jobs(app, allow_mock=os.getenv("APP_ENV") == "test")
 
     @app.get("/api/health")
     async def health() -> dict:
@@ -350,17 +363,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/api/status")
     async def status() -> dict:
         s: Settings = app.state.settings
-        return {
-            "mockMode": s.mock_mode,
-            "firecrawl": s.has_firecrawl(),
-            "firecrawlInteract": s.has_firecrawl() and s.firecrawl_interact_enabled,
-            "googleFlightsSerpapi": s.has_google_flights(),
-            "googleFlights2": s.has_google_flights2(),
-            "skyscanner": s.has_skyscanner(),
-            "lyovMesh": s.has_lyov(),
-            "strategies": [x.strip() for x in s.scrape_strategies.split(",") if x.strip()],
-            "prefilterTopK": s.prefilter_top_k,
-        }
+        return {"mockMode": s.mock_mode, "sources": source_status(s)}
 
     @app.get("/api/scripts")
     async def scripts() -> dict:

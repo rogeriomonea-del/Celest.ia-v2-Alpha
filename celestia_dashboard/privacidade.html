@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <!--
   Política de Privacidade do celest.ia (página estática, sem JavaScript).
-  Servida em /privacidade (rewrite em vercel.json; em `vite`/`vite preview`, pelo
-  plugin cleanUrls em vite.config.ts) e linkada no rodapé do app.
+  Servida em /privacidade pelo site e pelo Vite.
 
   ANTES DE PUBLICAR, o responsável pelo site precisa:
     1. Substituir todo texto marcado [PREENCHER: ...] (seção "Contato").
@@ -20,12 +19,6 @@
       content="Política de Privacidade do celest.ia: quais dados a busca de voos usa, onde ficam e com quem são compartilhados."
     />
     <title>Política de Privacidade · celest.ia</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
     <link rel="stylesheet" href="/src/index.css" />
   </head>
   <body>
@@ -84,8 +77,8 @@
         <section aria-labelledby="resumo" class="mt-8 rounded-xl bg-slate-50 p-5">
           <h2 id="resumo" class="text-lg font-bold text-slate-900">Em 30 segundos</h2>
           <ul class="mt-3 list-disc space-y-2 pl-5 text-slate-700">
-            <li>Você pode buscar voos <strong>sem criar conta</strong>. O login (Google ou Apple) serve só para salvar buscas.</li>
-            <li>Ao entrar, recebemos do provedor <strong>nome, e-mail e foto de perfil</strong>. Nada mais.</li>
+            <li>Você pode buscar voos <strong>sem criar conta</strong>. Entre com Google ou Apple para salvar buscas e consultar outras fontes de voos e hotéis.</li>
+            <li>Ao entrar, recebemos do provedor <strong>nome, e-mail e foto de perfil</strong>, quando fornecidos, e um identificador da conta.</li>
             <li>Buscas de voos vão para a <strong>Duffel</strong> e consultas de milhas para a <strong>seats.aero</strong>, sempre <strong>sem dados pessoais</strong>: só rota, datas, quantidade de passageiros, cabine e programa.</li>
             <li>Suas preferências de milhas (programa, milheiro, saldo) ficam <strong>no seu navegador</strong> e só saem dele junto com uma busca, se o módulo estiver ativado.</li>
             <li><strong>Não fazemos reservas nem pagamentos</strong>: não pedimos cartão, CPF, passaporte ou dados de viajantes.</li>
@@ -135,8 +128,7 @@
               <li>um <strong>identificador técnico</strong> da sua conta no provedor, usado para reconhecer você nos próximos logins.</li>
             </ul>
             <p class="mt-2 leading-7">
-              Usamos esses dados apenas para mostrar seu nome e foto no menu da conta e para associar as buscas salvas
-              a você. Não enviamos e-mails de marketing. Os <strong>tokens de sessão</strong> do login ficam guardados
+              Usamos esses dados para exibir seu perfil, vincular buscas salvas à conta e autorizar consultas adicionais. Não enviamos e-mails de marketing. Os <strong>tokens de sessão</strong> do login ficam guardados
               no armazenamento local do seu navegador (<code class="rounded bg-slate-100 px-1 text-sm">localStorage</code>, chaves iniciadas por
               <code class="rounded bg-slate-100 px-1 text-sm">sb-</code>) pela biblioteca do Supabase, até você sair ou limpar os dados do site.
             </p>
@@ -164,15 +156,17 @@
             <p class="mt-2 leading-7">
               Quando disponível, a consulta adicional de referências exige login e uma ação sua. O servidor verifica a
               sessão no Supabase e envia ao motor um código derivado do identificador da conta para controlar o acesso
-              e a cota diária. Apenas a rota, a data de ida e a cabine de um adulto são usadas na consulta aos fornecedores.
+              e a cota diária. A comparação da ida usa a rota, a data e a cabine de um adulto.
+              Nas consultas ao vivo, enviamos ao Firecrawl os dados necessários para pesquisar voos
+              (trechos, datas, cabine, número e tipos de passageiros, escalas e ordenação) ou hotéis
+              (local, datas, adultos e quartos). O código de controle da cota fica no nosso servidor.
               A página de destino recebe os parâmetros da viagem quando você abre uma busca preenchida no Skyscanner.
               O link da eDreams abre a página de busca sem preencher dados. O botão de cópia grava somente o resumo
               da viagem na área de transferência do seu dispositivo.
             </p>
             <p class="mt-2 leading-7">
               No campo de aeroporto, o texto que você digita (de 2 a 64 caracteres) é enviado à Duffel para sugerir
-              aeroportos e cidades. Essas respostas não contêm dados pessoais e podem ficar em cache na rede de
-              distribuição do nosso provedor de hospedagem por até 24 horas.
+              aeroportos e cidades. As sugestões podem ficar na memória do servidor por até 24 horas.
             </p>
 
             <h3 class="mt-5 text-base font-semibold text-slate-900">2.4 Módulo de milhas (opcional)</h3>
@@ -201,11 +195,11 @@
 
             <h3 class="mt-5 text-base font-semibold text-slate-900">2.6 Dados técnicos de conexão</h3>
             <p class="mt-2 leading-7">
-              Como em qualquer site, o nosso provedor de hospedagem (<strong>Vercel</strong>) registra automaticamente dados técnicos
-              de cada acesso, como endereço IP, tipo de navegador, páginas acessadas e data/hora, para operar e proteger o
-              serviço. Nos nossos registros de erro gravamos apenas o tipo da falha, nunca o conteúdo da sua busca.
-              A fonte tipográfica da interface é carregada do <strong>Google Fonts</strong>, o que faz o seu navegador
-              enviar ao Google uma requisição com o seu endereço IP.
+              O site e o motor de busca rodam em um servidor da <strong>Hostinger</strong>. O proxy recebe o endereço IP,
+              o caminho solicitado e dados técnicos de conexão. Para limitar pedidos, o site mantém em memória o IP
+              ou o prefixo de rede por até dois minutos após a última requisição contabilizada.
+              Os registros de falha podem incluir o motivo informado pelo fornecedor. O motor pode guardar
+              dados de rota, data, programa, preços e erros de pesquisa sem o identificador da conta.
             </p>
           </section>
 
@@ -216,7 +210,7 @@
               <li><strong>Não vendemos nem alugamos</strong> dados pessoais e não os usamos para publicidade.</li>
               <li><strong>Não usamos</strong> ferramentas de analytics de terceiros, pixels de redes sociais ou cookies de rastreamento.</li>
               <li><strong>Não enviamos</strong> seu nome, e-mail ou identificadores da conta para a Duffel, para a seats.aero ou para qualquer companhia aérea.</li>
-              <li><strong>Não gravamos</strong> suas buscas de voos nem suas preferências de milhas em nossos servidores.</li>
+              <li>Suas preferências de milhas ficam no dispositivo. O histórico técnico do motor é separado das buscas salvas na conta.</li>
             </ul>
           </section>
 
@@ -228,11 +222,12 @@
             </p>
             <ul class="mt-3 list-disc space-y-2 pl-5">
               <li><strong>Supabase</strong> (autenticação e banco de dados): perfil de login e buscas salvas.</li>
-              <li><strong>Google</strong> e <strong>Apple</strong> (provedores de login): o login acontece nos sites deles, sob as políticas de privacidade deles; eles sabem que você entrou no celest.ia. O Google também recebe requisições de fonte (Google Fonts) e, quando aplicável, serve a sua foto de perfil.</li>
+              <li><strong>Google</strong> e <strong>Apple</strong> (provedores de login): o login acontece nos sites deles, sob as políticas de privacidade deles; eles sabem que você entrou no celest.ia. O Google também pode fornecer sua foto de perfil.</li>
               <li><strong>Duffel</strong> (ofertas de voos e sugestões de aeroportos): parâmetros de busca e texto digitado no campo de aeroporto, sem dados pessoais.</li>
               <li><strong>seats.aero</strong> (disponibilidade de passagens por milhas): rota, datas, cabine e programa, sem dados pessoais.</li>
-              <li><strong>Skyscanner</strong>, <strong>Firecrawl</strong> e suas fontes, como Google Flights e sites de companhias aéreas, podem receber os parâmetros da consulta adicional. Sites externos, incluindo a <strong>eDreams</strong>, aplicam suas próprias políticas quando você os visita.</li>
-              <li><strong>Vercel</strong> (hospedagem do site e das funções de servidor): dados técnicos de conexão.</li>
+              <li><strong>Skyscanner</strong>, <strong>Firecrawl</strong> e suas fontes, como Google Flights, Booking.com e sites de companhias aéreas, podem receber os parâmetros da consulta adicional. Sites externos, incluindo a <strong>eDreams</strong>, aplicam suas próprias políticas quando você os visita.</li>
+              <li>Quando configuradas, <strong>SerpApi</strong> e <strong>RapidAPI</strong> podem receber rota, datas, cabine e quantidade de passageiros.</li>
+              <li>A <strong>Hostinger</strong> fornece a infraestrutura que hospeda o site e o motor e processa dados técnicos de conexão.</li>
             </ul>
             <p class="mt-3 leading-7">
               Esses provedores podem processar dados <strong>fora do Brasil</strong>. Quando isso ocorre, a transferência
@@ -272,9 +267,10 @@
             <ul class="mt-3 list-disc space-y-2 pl-5">
               <li><strong>Perfil de login:</strong> enquanto a sua conta existir.</li>
               <li><strong>Buscas salvas:</strong> até você excluí-las ou até a exclusão da conta.</li>
-              <li>Os resultados de referências adicionais ficam acessíveis por 10 minutos após a conclusão. O motor remove as tarefas vencidas na próxima consulta. A cota vinculada ao código da conta é limpa na próxima reserva de cota de um dia posterior, no horário de São Paulo.</li>
+              <li>Os resultados das consultas adicionais de voos e hotéis ficam acessíveis por 10 minutos após a conclusão. O motor remove as tarefas vencidas na próxima consulta. A cota renova à meia-noite de São Paulo. O motor exclui registros de cota com mais de 30 dias na próxima leitura ou reserva concluída.</li>
               <li><strong>Dados no navegador:</strong> até você sair da conta, fechar a aba (no caso do <code class="rounded bg-slate-100 px-1 text-sm">sessionStorage</code>) ou limpar os dados do site.</li>
-              <li><strong>Registros técnicos de hospedagem:</strong> pelo prazo definido pelo provedor de hospedagem.</li>
+              <li><strong>Registros técnicos de hospedagem:</strong> [PREENCHER: prazo de retenção dos registros do proxy].</li>
+              <li>O histórico técnico do motor, quando habilitado, não tem prazo automático de exclusão.</li>
             </ul>
           </section>
 
@@ -302,7 +298,7 @@
           <section aria-labelledby="seguranca">
             <h2 id="seguranca" class="text-xl font-bold text-slate-900">9. Segurança</h2>
             <p class="mt-3 leading-7">
-              Toda a comunicação usa HTTPS. As chaves de acesso à Duffel e à seats.aero ficam apenas nos nossos servidores e
+              Seu navegador usa HTTPS para falar com o site. O site acessa o motor pela rede privada do servidor. As chaves de acesso à Duffel e à seats.aero ficam apenas nos nossos servidores e
               nunca chegam ao navegador. No banco de dados, políticas de segurança em nível de linha garantem que cada conta
               acessa somente os seus próprios registros. Nenhum sistema é infalível; se identificarmos um incidente que afete
               seus dados, comunicaremos você e a autoridade competente conforme a LGPD.
